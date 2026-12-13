@@ -14,6 +14,8 @@ Write a short specification someone could draw from. For example, borrow the dia
 
 Start each idea with a real detail about how people use the subject. For a repair workshop, one cover might isolate the worn seam, another show the sequence of stitches, a third show the garment back in daily use. Each makes a different promise.
 
+For picture-led exploration, sketch each idea as a different scene. Change the premise before trying a new treatment. Compare a literal demonstration, a consequence and a visual metaphor when those fit. A metaphor earns its place if the viewer can connect it to the offer. For a music school, a spotlight alone could advertise any performance. A child’s first pencil marks on a score growing into the silhouettes of an orchestra suggest where lessons can lead.
+
 Give each idea a visual system. Compare ideas at equal finish with the same facts and crop. Use local sketches or approved assets for inexpensive previews. Recommend the strongest fit and explain the trade-off. If a competitor's name fits an idea equally well, replace one generic feature with a recognizable detail of this subject.
 
 ## Copy
@@ -25,6 +27,8 @@ Return exact visible wording in reading order. Include captions when requested. 
 ## Storyboard
 
 For each slide give its job, exact copy, dominant element, crop or text arrangement, link to the next idea and alt text. Describe the important visual information and include essential wording in accessible text. Cut a repeated beat when permitted. Try reading only the headlines in order. The reader should reach the intended conclusion. Keep a single flyer self-contained.
+
+Read a picture-led sequence again with the words covered. Describe the event in each frame with a verb. If two frames do the same work, change the action or viewpoint. A recurring object can move from obstacle to tool to result. A fixed grid can still accommodate a reveal. On a single picture-led flyer, bring the problem and payoff into one composition when possible.
 
 Choose a recurring anchor such as a baseline or silhouette. Alternate close detail with context where it changes understanding. Use a second cue alongside color for categories. For a static slide, show how to act without implying a clickable control.
 

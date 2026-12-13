@@ -6,6 +6,8 @@ For full review make the visual pass before reading measurements. For a focused 
 
 Look at the unmarked cover at phone size. Record the first two elements you see and the promise you infer. Compare that promise with the brief. Read the set in order. What does each slide add, where does attention stall, and can the reader act on the ending? Name the strongest feature to protect and the weakest transition. Compare the chosen reference traits and check whether a different brand could occupy the same design equally well.
 
+For picture-led work, use existing artwork alone or mentally cover the copy. What can you tell about this offer in two seconds? Compare adjacent frames. Flag a scene that merely names the industry or repeats the previous point. Suggest a specific replacement that preserves the direction. For information-led work, try finding the decisive fact and its qualification instead. For type-led work, check the reading order and emphasis.
+
 Explain a warning through its effect. A prominent number can help someone follow a recipe. The same device on every portrait might steal attention from the names. Treat deliberate repetition as a choice to evaluate. Rank improvements by reader impact.
 
 ## Audit
