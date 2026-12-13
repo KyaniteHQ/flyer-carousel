@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { unzipSync } from "fflate";
 import { PNG } from "pngjs";
 import { encode } from "gpt-tokenizer/encoding/o200k_base";
@@ -111,6 +112,25 @@ test("the Claude plugin carries an icon the plugin directory accepts", () => {
   assert.ok(icon.length < 2 * 1024 * 1024);
 });
 
+// Metadata, such as the C2PA manifest a generated image carries in a caBX chunk, stays out of the repository.
+test("tracked PNGs hold pixel data only", () => {
+  const tracked = execFileSync("git", ["ls-files", "-z", "*.png"], {
+    encoding: "utf8",
+  })
+    .split("\0")
+    .filter(Boolean);
+  assert.ok(tracked.length);
+  for (const path of tracked) {
+    const png = readFileSync(path);
+    const extra = [];
+    for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at)) {
+      const type = png.toString("latin1", at + 4, at + 8);
+      if (!["IHDR", "PLTE", "tRNS", "IDAT", "IEND"].includes(type))
+        extra.push(type);
+    }
+    assert.deepEqual(extra, [], path);
+  }
+});
 test("packaged Markdown links resolve inside each package", () => {
   for (const [path, text] of files) {
     if (!path.endsWith(".md") || path.startsWith("dist/")) continue;
