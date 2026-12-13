@@ -286,6 +286,22 @@ test("bounds the capture viewport before expanding", (t) => {
 });
 for (const [name, markup] of [
   [
+    "marker",
+    '<defs><marker id="m" markerWidth="100" markerHeight="80" markerUnits="userSpaceOnUse"><text x="5" y="20">85 ₺</text></marker></defs><path d="M5 30h20" marker-end="url(#m)"/>',
+  ],
+  [
+    "filter",
+    '<defs><text id="price" x="20" y="60">85 ₺</text><filter id="f"><feImage href="#price"/></filter></defs><rect width="180" height="180" filter="url(#f)"/>',
+  ],
+  [
+    "nested use",
+    '<defs><text id="price">85 ₺</text><g id="label"><use href="#price"/></g></defs><use href="#label"/>',
+  ],
+  [
+    "linked pattern",
+    '<defs><pattern id="a" width="1" height="1"><text>85 ₺</text></pattern><pattern id="b" href="#a"/></defs><rect width="180" height="180" fill="url(#b)"/>',
+  ],
+  [
     "definition",
     '<defs><text id="unused">Unused</text><text id="price" x="20" y="60">85 ₺</text></defs><use href="#price"/>',
   ],
@@ -328,5 +344,16 @@ test("separates SVG text blocks and tight baselines and collapses source whitesp
   assert.equal(
     JSON.parse(read("manifest.json")).slides[0].text,
     "Page\ntwo\nOur price\n85 ₺",
+  );
+});
+test("preserves intentional SVG spaces and the tail of a shifted span", (t) => {
+  const { run, read } = fixture(t);
+  const result = run(
+    '<svg class="slide" data-name="spacing" data-alt="Price" height="216" style="display:block"><text x="10" y="40" style="white-space:pre">2  500 ₺</text><text x="10" y="80" xml:space="preserve">3   100 ₺</text><text x="10" y="140">10<tspan dy="-8">2</tspan> units</text><text x="10" y="180"><tspan>Tea</tspan> <tspan>cup</tspan></text></svg>',
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    JSON.parse(read("manifest.json")).slides[0].text,
+    "2  500 ₺\n3   100 ₺\n10\n2 units\nTea cup",
   );
 });

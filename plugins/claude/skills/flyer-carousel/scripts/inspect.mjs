@@ -47,8 +47,15 @@ export async function inspectDocument() {
       throw Error(
         "Inline the SVG text on the slide so its font, visibility and copy can be checked.",
       );
-    for (const node of [target, ...target.querySelectorAll("use,pattern")])
-      if (node.matches("use,pattern")) checkReference(node.href.baseVal);
+    for (const node of [
+      target,
+      ...target.querySelectorAll("use,pattern,feImage"),
+    ])
+      if (
+        node.matches("use,pattern") ||
+        (node.matches("feImage") && node.href.baseVal.startsWith("#"))
+      )
+        checkReference(node.href.baseVal);
   }
   for (const el of all) {
     if (!(el instanceof SVGElement) || !el.closest(".slide")) continue;
@@ -58,9 +65,16 @@ export async function inspectDocument() {
     )
       checkReference(el.href.baseVal);
     const style = getComputedStyle(el);
-    for (const paint of [style.fill, style.stroke]) {
-      const href = paint.match(/^url\("([^"]+)"\)/)?.[1];
-      if (href) checkReference(href);
+    for (const paint of [
+      style.fill,
+      style.stroke,
+      style.markerStart,
+      style.markerMid,
+      style.markerEnd,
+      style.filter,
+    ]) {
+      for (const [, href] of paint.matchAll(/url\("([^"]+)"\)/g))
+        checkReference(href);
     }
   }
   const images = new Set(
@@ -186,14 +200,16 @@ export function inspectSlide(slide) {
   let svgText = "",
     previousLine,
     previousBlock,
-    previousBaseline;
+    previousBaseline,
+    previousPreserved = false;
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {
     const text = walker.currentNode;
     const el = text.parentElement;
     if (
-      !text.data.trim() ||
+      (!text.data.trim() &&
+        !(slide instanceof SVGSVGElement && el.closest("text"))) ||
       el.closest("style, title, desc, defs, mask, clipPath, symbol, pattern")
     )
       continue;
@@ -201,6 +217,7 @@ export function inspectSlide(slide) {
     const lines = [...range.getClientRects()].filter(
       (r) => r.width && r.height,
     );
+    if (!lines.length && !text.data.trim()) continue;
     if (
       !lines.length ||
       !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
@@ -209,10 +226,17 @@ export function inspectSlide(slide) {
     if (slide instanceof SVGSVGElement) {
       const first = lines[0];
       const block = el.closest("text");
+      const preserve = ["preserve", "break-spaces"].includes(
+        getComputedStyle(el).whiteSpaceCollapse,
+      );
       const baseline =
-        block && el instanceof SVGTextContentElement && el.getNumberOfChars()
-          ? el.getStartPositionOfChar(0).y
-          : null;
+        block && block === previousBlock && text.previousSibling
+          ? previousBaseline
+          : block &&
+              el instanceof SVGTextContentElement &&
+              el.getNumberOfChars()
+            ? el.getStartPositionOfChar(0).y
+            : null;
       if (
         previousLine &&
         (block !== previousBlock ||
@@ -220,8 +244,12 @@ export function inspectSlide(slide) {
           first.top >= previousLine.bottom ||
           first.bottom <= previousLine.top)
       )
-        svgText = svgText.trimEnd() + "\n";
-      svgText += text.data.replace(/[ \t\r\n]+/g, " ");
+        svgText = (previousPreserved ? svgText : svgText.trimEnd()) + "\n";
+      let value = preserve ? text.data : text.data.replace(/[ \t\r\n]+/g, " ");
+      if (!preserve && (!svgText || /[ \n]$/.test(svgText)))
+        value = value.trimStart();
+      svgText += value;
+      previousPreserved = preserve;
       previousBlock = block;
       previousBaseline = baseline;
       previousLine = lines.at(-1);
@@ -261,8 +289,8 @@ export function inspectSlide(slide) {
   return {
     width,
     height,
-    text: (
-      slide.innerText ?? svgText.replace(/ *\n */g, "\n").replace(/ +/g, " ")
-    ).trim(),
+    text:
+      slide.innerText?.trim() ??
+      (previousPreserved ? svgText : svgText.trimEnd()),
   };
 }
