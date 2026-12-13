@@ -59,7 +59,7 @@ const stages = [
     "The screen, logic and hardware come together.",
   ],
 ];
-function panel(id, y, front, edge, content, depth = 15) {
+function panel(y, front, edge, content, depth = 15) {
   const face = (dy, fill) =>
     `<g transform="translate(480 ${y + dy}) matrix(1 .52 -1 .52 0 0)"><rect x="-200" y="-164" width="400" height="328" rx="22" fill="${fill}" stroke="${edge}" stroke-width="2"/></g>`;
   return `<g>${face(depth, "#0e1632")}${face(0, front)}<g transform="translate(480 ${y}) matrix(1 .52 -1 .52 0 0)"><g transform="translate(-200 -164)">${content}</g></g></g>`;
@@ -94,14 +94,14 @@ function drawing(stage) {
       `<g transform="translate(${i ? 280 : 138} ${i ? 325 : 111})"><path d="M42 0H454Q496 0 496 42V164Q496 206 454 206H${i ? "412l40 56-124-56" : "144L44 262 73 206"}H42Q0 206 0 164V42Q0 0 42 0" fill="${i ? "url(#blue)" : "#e2ecff"}"/>${repeat(3, (j) => `<circle cx="${158 + j * 90}" cy="102" r="23" fill="${i ? "#edf3ff" : "#3260dd"}"/>`)}</g>`,
   );
   const planes =
-    panel("base", 345 + gap, "#161a23", "#62708e", circuit + chip) +
-    panel("logic", 345, "url(#blue)", "#88acff", circuit + chip) +
-    panel("screen", 345 - gap, "#edf3ff", "#82a6ff", screen);
+    panel(345 + gap, "#161a23", "#62708e", circuit + chip) +
+    panel(345, "url(#blue)", "#88acff", circuit + chip) +
+    panel(345 - gap, "#edf3ff", "#82a6ff", screen);
   return `<svg viewBox="0 0 960 700" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#558dff"/><stop offset="1" stop-color="#0c3abd"/></linearGradient>
  <radialGradient id="light"><stop stop-color="#1d4ed8" stop-opacity=".31"/><stop offset="1" stop-color="#07080c" stop-opacity="0"/></radialGradient></defs>
  <ellipse cx="480" cy="370" rx="470" ry="320" fill="url(#light)"/>
- ${stage === 0 ? bubbles : stage === 1 ? grid + panel("plan", 350, "#0b2466", "#9dbeff", circuit + chip) : `<path d="M118 180V510M842 180V510M442 14V683" stroke="#5475b9" stroke-width="2" stroke-dasharray="5 9"/>` + planes}</svg>`
+ ${stage === 0 ? bubbles : stage === 1 ? grid + panel(350, "#0b2466", "#9dbeff", circuit + chip) : `<path d="M118 180V510M842 180V510M442 14V683" stroke="#5475b9" stroke-width="2" stroke-dasharray="5 9"/>` + planes}</svg>`
     .replaceAll('id="', 'id="s' + stage + "-")
     .replaceAll("url(#", "url(#s" + stage + "-");
 }

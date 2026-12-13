@@ -1,5 +1,11 @@
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import {
+  realpathSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  readdirSync,
+} from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encode } from "gpt-tokenizer/encoding/o200k_base";
 
@@ -63,7 +69,9 @@ export function distribution() {
     for (const ref of references)
       files.set(
         base + "reference/" + ref + ".md",
-        read("skill/reference/" + ref + ".md"),
+        read("skill/reference/" + ref + ".md")
+          .replaceAll("](../../docs/", "](../docs/")
+          .replaceAll("](../../templates/", "](../templates/"),
       );
     for (const script of runtime)
       files.set(
@@ -144,7 +152,10 @@ export function checkDistribution(files) {
     }
   }
 }
-if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   const files = distribution();
   if (!process.argv.includes("--check"))
     for (const [path, text] of files) {

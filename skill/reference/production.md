@@ -10,7 +10,7 @@ A corrected fact, changed asset or different render setting invalidates every de
 
 ## Render and inspect
 
-Work from the installed skill directory with absolute paths to the project. Prefer available compatible automation. For the reference route see [rendering](../docs/rendering.md). Use Node 22+, the locked dependencies and Chromium. Run doctor before setup. With permission run `npm ci --omit=dev --ignore-scripts` in a writable skill copy and supply CHROMIUM_PATH or install the matching Playwright browser.
+Work from the installed skill directory with absolute paths to the project. Prefer available compatible automation. For the reference route see [rendering](../../docs/rendering.md). Use Node 22+, the locked dependencies and Chromium. Run doctor before setup. With permission run `npm ci --omit=dev --ignore-scripts` in a writable skill copy and supply CHROMIUM_PATH or install the matching Playwright browser.
 
 Write trusted static HTML with fixed integer dimensions on each .slide, unique unnumbered data-name slugs, descriptive data-alt and embedded assets. Keep scripts out. Use a script to embed files. Keep text in flow within positioned areas. Use the following commands with real paths.
 
@@ -32,4 +32,4 @@ node scripts/deliver.mjs "$SOURCE" "$OUTPUT" "$DIGEST" "$NEW_ZIP"
 
 For a smaller request share only the requested checked files from the verified list. Keep private inputs, source, profiles and old outputs separate. Log version, selected files, hashes, checks and approval status in the project. Never send files externally without permission.
 
-If rendering is unavailable, adapt the [offline template](../templates/storyboard.html) following the [storyboard guide](../docs/storyboard.md). This is separate from the static renderer input. If the host cannot deliver complete HTML, give the creative package and name any unfinished work.
+If rendering is unavailable, adapt the [offline template](../../templates/storyboard.html) following the [storyboard guide](../../docs/storyboard.md). This is separate from the static renderer input. If the host cannot deliver complete HTML, give the creative package and name any unfinished work.

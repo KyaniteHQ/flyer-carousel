@@ -3,7 +3,7 @@ export async function inspectDocument() {
   const all = [...document.querySelectorAll("*")];
   if (
     document.querySelector(
-      "script, iframe, object, embed, link, base, meta[http-equiv], video, audio, canvas, animate, animateTransform, set",
+      "script, iframe, object, embed, link, base, meta[http-equiv], video, audio, canvas, animate, animateTransform, animateMotion, set, img[loading=lazy]",
     ) ||
     all.some((el) => el.getAttributeNames().some((key) => key.startsWith("on")))
   )
@@ -139,6 +139,8 @@ export function inspectSlide(slide) {
     !slide.checkVisibility({ opacityProperty: true, visibilityProperty: true })
   )
     fail("is hidden");
+  let svgText = "",
+    previousLine;
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {
@@ -154,6 +156,16 @@ export function inspectSlide(slide) {
       !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     )
       fail("contains hidden text");
+    if (slide instanceof SVGSVGElement) {
+      const first = lines[0];
+      if (
+        previousLine &&
+        (first.top >= previousLine.bottom || first.bottom <= previousLine.top)
+      )
+        svgText += "\n";
+      svgText += text.data;
+      previousLine = lines.at(-1);
+    }
     for (const r of lines) {
       for (let parent = el; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
@@ -169,7 +181,9 @@ export function inspectSlide(slide) {
       }
       const x = r.left + r.width / 2,
         y = r.top + r.height / 2;
-      if (x >= 0 && x < innerWidth && y >= 0 && y < innerHeight) {
+      if (x < 0 || x >= innerWidth || y < 0 || y >= innerHeight)
+        fail("has text outside the inspection viewport");
+      {
         const hit = document.elementFromPoint(x, y);
         if (hit && hit !== el && !hit.contains(el))
           fail("has potentially obscured text");
@@ -179,11 +193,6 @@ export function inspectSlide(slide) {
   return {
     width,
     height,
-    text: (
-      slide.innerText ??
-      Array.from(slide.querySelectorAll("text"), (el) => el.textContent).join(
-        "\n",
-      )
-    ).trim(),
+    text: (slide.innerText ?? svgText).trim(),
   };
 }

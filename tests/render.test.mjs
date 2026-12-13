@@ -97,6 +97,10 @@ test("renders mixed slide sizes in order with edge markers, Turkish copy and imm
   );
   const sheet = PNG.sync.read(read("contact-sheet.png"));
   assert.deepEqual([sheet.width, sheet.height], [480, 816]);
+  assert.deepEqual(
+    [...sheet.data.slice(4 * (80 * 480 + 80), 4 * (80 * 480 + 81))],
+    [255, 0, 0, 255],
+  );
   const pdf = await PDFDocument.load(read("carousel.pdf"));
   assert.deepEqual(
     pdf.getPages().map((page) => page.getSize()),
@@ -172,10 +176,13 @@ test("renders a root SVG beside HTML and records its text", (t) => {
   const { run, read } = fixture(t);
   const result = run(
     slide("one", 216, "Page one") +
-      '<svg class="slide" data-name="two" data-alt="Second" width="216" height="216" style="display:block"><text x="20" y="60">Page two</text></svg>',
+      '<svg class="slide" data-name="two" data-alt="Second" width="216" height="216" style="display:block"><defs><text>Unused</text></defs><text x="20" y="60"><tspan>Page</tspan><tspan x="20" dy="25">two</tspan></text><foreignObject y="120" width="180" height="50"><div>Book now</div></foreignObject></svg>',
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(JSON.parse(read("manifest.json")).slides[1].text, "Page two");
+  assert.equal(
+    JSON.parse(read("manifest.json")).slides[1].text,
+    "Page\ntwo\nBook now",
+  );
 });
 test("renders a mask defined in the same SVG", (t) => {
   const { run, read } = fixture(t);
@@ -190,4 +197,26 @@ test("renders a mask defined in the same SVG", (t) => {
   const { data } = PNG.sync.read(read("01-mask.png"));
   assert.equal(data[4 * (216 * 50 + 50) + 1], 255);
   assert.equal(data[4 * (216 * 50 + 150) + 1], 0);
+});
+
+test("blocks an offline stylesheet import", (t) => {
+  const { run } = fixture(t);
+  const result = run(
+    "<style>@import url(https://example.invalid/a.css);</style>" +
+      slide("import", 216, "Offline"),
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /offline render blocked/i);
+});
+test("never silently skips a covered price below the initial viewport", (t) => {
+  const { run } = fixture(t);
+  const result = run(
+    slide(
+      "tall",
+      3508,
+      '<b style="position:absolute;bottom:15px">85 ₺</b><div style="position:absolute;bottom:0;width:100%;height:100px;background:white"></div>',
+    ),
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /obscured|outside/i);
 });

@@ -42,6 +42,20 @@ async function capture(browser, source) {
   });
   await page.goto(url);
   const slides = await page.evaluate(inspectDocument);
+  const extent = await page.locator(".slide").evaluateAll((nodes) =>
+    nodes.reduce(
+      (size, node) => {
+        const box = node.getBoundingClientRect();
+        return {
+          width: Math.max(size.width, Math.ceil(box.width)),
+          height: Math.max(size.height, Math.ceil(box.height)),
+        };
+      },
+      { width: innerWidth, height: innerHeight },
+    ),
+  );
+  if (extent.width > 2400 || extent.height > 2400)
+    await page.setViewportSize(extent);
   const session = await context.newCDPSession(page);
   await session.send("DOM.enable");
   await session.send("CSS.enable");

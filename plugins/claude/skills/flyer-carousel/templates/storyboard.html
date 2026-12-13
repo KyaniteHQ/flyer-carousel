@@ -64,6 +64,7 @@ input{max-width:100%}
 </section></article>
 </main>
 <script>
+for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault())
 const header=document.querySelector('header')
 function button(parent,label,fn){
  const b=document.createElement('button')

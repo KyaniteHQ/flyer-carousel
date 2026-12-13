@@ -1,6 +1,12 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+  realpathSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+
 import { fileURLToPath } from "node:url";
 import { zipSync } from "fflate";
 import { distribution, checkDistribution } from "./build.mjs";
@@ -32,7 +38,10 @@ export function releaseFiles(files) {
   release.set("SHA256SUMS", Buffer.from(checksums.join("")));
   return release;
 }
-if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   const files = distribution();
   checkDistribution(files);
   const release = releaseFiles(files);

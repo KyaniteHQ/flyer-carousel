@@ -97,3 +97,17 @@ test("release archives contain only the generated package with intact checksums"
       );
   }
 });
+
+test("packaged Markdown links resolve inside each package", () => {
+  for (const [path, text] of files) {
+    if (!path.endsWith(".md") || path.startsWith("dist/")) continue;
+    for (const [, href] of text.matchAll(/\]\(([^)]+)\)/g)) {
+      if (/^(https?:|#)/.test(href)) continue;
+      const target = new URL(
+        href,
+        "https://package.invalid/" + path,
+      ).pathname.slice(1);
+      assert.ok(files.has(target), path + " -> " + target);
+    }
+  }
+});
