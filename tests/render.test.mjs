@@ -389,3 +389,31 @@ test("only follows effects reached by visible artwork", (t) => {
     if (live) assert.match(result.stderr, /inline.*SVG text/i);
   }
 });
+
+test("ignores explicitly hidden draft groups inside a reused decoration", (t) => {
+  const { run } = fixture(t);
+  const result = run(
+    slide(
+      "badge",
+      216,
+      '<svg width="200" height="200"><defs><g id="badge"><rect width="100" height="100" fill="lime"/><g style="display:none"><text>Draft</text></g></g></defs><use href="#badge"/></svg>',
+    ),
+  );
+  assert.equal(result.status, 0, result.stderr);
+});
+test("allows both literal and encoded percent signs in local clip paths", (t) => {
+  const { run, read } = fixture(t);
+  const result = run(
+    slide(
+      "crop",
+      216,
+      '<svg width="200" height="200"><defs><clipPath id="crop-50%"><rect width="100" height="200"/></clipPath></defs><rect fill="lime" width="200" height="100" clip-path="url(#crop-50%)"/><rect fill="lime" width="200" height="100" y="100" clip-path="url(#crop-50%25)"/></svg>',
+    ),
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const { data } = PNG.sync.read(read("01-crop.png"));
+  for (const y of [50, 150]) {
+    assert.equal(data[4 * (216 * y + 50) + 1], 255);
+    assert.equal(data[4 * (216 * y + 150) + 1], 0);
+  }
+});

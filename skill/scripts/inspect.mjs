@@ -27,14 +27,19 @@ export async function inspectDocument() {
   // SVG instances paint outside the light DOM. Follow local references,
   // including nested uses and inherited patterns, without counting unused defs.
   const visited = new Set();
+  function fragment(id) {
+    try {
+      return document.getElementById(decodeURIComponent(id));
+    } catch {
+      return document.getElementById(id);
+    }
+  }
   function checkReference(href) {
     if (!href) return;
     const url = new URL(href, document.baseURI);
     if (!url.hash || url.href.split("#")[0] !== location.href)
       throw Error("Use a local SVG reference");
-    const target = document.getElementById(
-      decodeURIComponent(url.hash.slice(1)),
-    );
+    const target = fragment(url.hash.slice(1));
     if (!target || visited.has(target)) return;
     visited.add(target);
     inspectPaint(target, true, true);
@@ -45,6 +50,13 @@ export async function inspectDocument() {
     const style = getComputedStyle(el);
     // An instance inherits styles from its use site, not the source tree.
     if (!instance && style.display === "none") return;
+    if (
+      instance &&
+      el.matches("g") &&
+      el.style.display === "none" &&
+      style.display === "none"
+    )
+      return;
     for (const effect of [style.maskImage, style.clipPath]) {
       for (const [, href] of effect.matchAll(/url\("([^"]+)"\)/g)) {
         if (!href.startsWith("data:")) checkReference(href);
@@ -92,7 +104,7 @@ export async function inspectDocument() {
       for (const field of [
         style.backgroundImage,
         style.maskImage.replace(/url\("#([^"]+)"\)/g, (url, id) =>
-          document.getElementById(id) instanceof SVGMaskElement ? "none" : url,
+          fragment(id) instanceof SVGMaskElement ? "none" : url,
         ),
         style.borderImageSource,
         style.listStyleImage,
