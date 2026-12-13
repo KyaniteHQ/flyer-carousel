@@ -6,7 +6,7 @@ Edit the source in workflows/, skill/, templates/, scripts/ or docs/. The shared
 
 Run `npm test` and `npm run release`. Set PDFTOPPM to the path of Poppler's pdftoppm to include PDF raster comparisons. CI checks the tracked distribution before rebuilding examples. For visual changes, run `npm run examples`, inspect actual files at phone size and full size, and describe the difference. Use [behavior checks](docs/behavior.md) for instruction changes. Recheck the dated notes in skill/reference/placements.md, openai.md and gemini.md at least every three months and update their check dates.
 
-Use original or licensed public test material. Include attribution and permissions. Keep personal profiles, paid calls and private client inputs out of tests and reports. Document what you ran and any untested hosts.
+Use original or licensed public test material. Include attribution and permissions. Commit a PNG as pixel data only. Re-encode generated artwork to drop metadata such as a C2PA manifest, and say in the README beside it how it was made. Keep personal profiles, paid calls and private client inputs out of tests and reports. Document what you ran and any untested hosts.
 
 ## Releases
 
