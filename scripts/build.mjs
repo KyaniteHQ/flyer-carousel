@@ -5,12 +5,16 @@ import {
   mkdirSync,
   readdirSync,
 } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encode } from "gpt-tokenizer/encoding/o200k_base";
 
 const read = (path) => readFileSync(path, "utf8");
 const json = (value) => JSON.stringify(value, null, 2) + "\n";
+export const isMain = (url) =>
+  process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(url);
+
+const { name } = JSON.parse(read("package.json"));
 const roots = [
   "skills",
   "plugins",
@@ -18,29 +22,64 @@ const roots = [
   ".agents/plugins",
   ".claude-plugin",
 ];
-const references = [
-  "assets",
-  "brand-profile",
-  "direction",
-  "gemini",
-  "openai",
-  "placements",
-  "production",
-  "review",
+// One package per host. `invoke` is how that host's users call the skill.
+export const targets = [
+  { route: "skill", root: "skills/", invoke: name, codex: true },
+  {
+    route: "claude",
+    root: "plugins/claude/",
+    invoke: "/" + name + ":" + name,
+    // Claude Code reads this field. The Agent Skills spec that other hosts
+    // validate against rejects it.
+    frontmatter:
+      'argument-hint: "[create|review|brand|adapt|export|doctor] [brief]"',
+  },
+  { route: "codex", root: "plugins/codex/", invoke: "$" + name, codex: true },
 ];
-const runtime = ["render", "inspect", "deliver"];
-const extras = [
-  "LICENSE",
-  "ATTRIBUTION.md",
-  "templates/storyboard.html",
-  "docs/rendering.md",
-  "docs/storyboard.md",
-];
+// Every packaged file is named here: its source, then its place in a package.
+// Nothing else in the checkout can ship, and a missing source fails the build.
+const sources = new Map([
+  ["skill/SKILL.src.md", "SKILL.md"],
+  ["workflows/core.md", "reference/creative.md"],
+  ...[
+    "LICENSE",
+    "ATTRIBUTION.md",
+    "templates/storyboard.html",
+    "docs/rendering.md",
+    "docs/storyboard.md",
+  ].map((path) => [path, path]),
+  ...[
+    "SOURCES.md",
+    "agents/openai.yaml",
+    "reference/assets.md",
+    "reference/brand-profile.md",
+    "reference/direction.md",
+    "reference/gemini.md",
+    "reference/openai.md",
+    "reference/placements.md",
+    "reference/production.md",
+    "reference/review.md",
+    "scripts/artifacts.mjs",
+    "scripts/deliver.mjs",
+    "scripts/inspect.mjs",
+    "scripts/render.mjs",
+  ].map((path) => ["skill/" + path, path]),
+]);
+
+// Rewrites inline links, [text](path), to resolve from the packaged location.
+// A relative link fails the build when its target is not in the package.
+function relink(text, from, to, placed) {
+  return text.replace(/\]\((?![a-z]+:|#)([^)#]+)/g, (_, href) => {
+    const target = placed.get(posix.join(posix.dirname(from), href));
+    if (!target) throw new Error(from + " links outside the package: " + href);
+    return "](" + posix.relative(posix.dirname(to), target);
+  });
+}
 
 export function distribution() {
   const files = new Map();
   const pkg = JSON.parse(read("package.json"));
-  const { name, version } = pkg;
+  const { version } = pkg;
   delete pkg.devDependencies;
   delete pkg.scripts;
   const lock = JSON.parse(read("package-lock.json"));
@@ -49,47 +88,24 @@ export function distribution() {
     if (item.dev) delete lock.packages[path];
   const core = read("workflows/core.md").trim();
   if (!core) throw new Error("Empty creative workflow");
-  const source = read("skill/SKILL.src.md");
-  const targets = [
-    ["skills/", name],
-    ["plugins/claude/skills/", "/" + name + ":" + name],
-    ["plugins/codex/skills/", "$" + name],
-  ];
-  for (const [prefix, invoke] of targets) {
-    const base = prefix + name + "/";
-    files.set(
-      base + "SKILL.md",
-      source
-        .replaceAll("{{invoke}}", () => invoke)
-        .replaceAll("](../workflows/core.md)", "](reference/creative.md)")
-        .replaceAll("](../docs/", "](docs/")
-        .replaceAll("](../templates/", "](templates/"),
+  for (const { root, invoke, codex, frontmatter } of targets) {
+    const base = root + (root === "skills/" ? "" : "skills/") + name + "/";
+    // agents/ holds Codex interface metadata.
+    const local = new Map(
+      [...sources].filter(([, to]) => codex || !to.startsWith("agents/")),
     );
-    files.set(base + "reference/creative.md", core + "\n");
-    files.set(
-      base + "SOURCES.md",
-      read("skill/SOURCES.md").replace(
-        "](../ATTRIBUTION.md)",
-        "](ATTRIBUTION.md)",
-      ),
-    );
-    if (!prefix.includes("claude"))
-      files.set(base + "agents/openai.yaml", read("skill/agents/openai.yaml"));
+    for (const [from, to] of local) {
+      let text = read(from);
+      if (to.endsWith(".md")) text = relink(text, from, to, local);
+      if (to === "SKILL.md") {
+        text = text.replaceAll("{{invoke}}", () => invoke);
+        if (frontmatter)
+          text = text.replace("\n---\n", () => "\n" + frontmatter + "\n---\n");
+      }
+      files.set(base + to, text);
+    }
     files.set(base + "package.json", json(pkg));
     files.set(base + "package-lock.json", json(lock));
-    for (const path of extras) files.set(base + path, read(path));
-    for (const ref of references)
-      files.set(
-        base + "reference/" + ref + ".md",
-        read("skill/reference/" + ref + ".md")
-          .replaceAll("](../../docs/", "](../docs/")
-          .replaceAll("](../../templates/", "](../templates/"),
-      );
-    for (const script of runtime)
-      files.set(
-        base + "scripts/" + script + ".mjs",
-        read("skill/scripts/" + script + ".mjs"),
-      );
   }
   const description = "Design, review and export flyers and social carousels.";
   const owner = { name: "KyaniteHQ" };
@@ -129,26 +145,39 @@ export function distribution() {
       ],
     }),
   );
-  for (const lite of [false, true]) {
-    const sections = [
-      "# Flyer Carousel " +
-        (lite ? "Lite" : "Full") +
-        " v" +
-        version +
-        " <!-- x-release-please-version -->",
-      core,
-      read(lite ? "workflows/lite.md" : "workflows/chat.md").trim(),
-    ];
-    if (!lite)
-      sections.push(
-        "```html\n" + read("templates/storyboard.html").trim() + "\n```",
+  const prompts = [
+    {
+      suffix: "",
+      title: "Full",
+      workflow: "workflows/chat.md",
+      tail: "```html\n" + read("templates/storyboard.html").trim() + "\n```",
+    },
+    {
+      suffix: "-lite",
+      title: "Lite",
+      workflow: "workflows/lite.md",
+      tail: read("LICENSE").trim(),
+      limit: 1500,
+    },
+  ];
+  for (const { suffix, title, workflow, tail, limit } of prompts) {
+    const prompt =
+      [
+        "# Flyer Carousel " +
+          title +
+          " v" +
+          version +
+          " <!-- x-release-please-version -->",
+        core,
+        read(workflow).trim(),
+        tail,
+      ].join("\n\n") + "\n";
+    const tokens = limit && encode(prompt).length;
+    if (tokens > limit)
+      throw new Error(
+        title + " exceeds " + limit + " o200k_base tokens: " + tokens,
       );
-    if (lite) sections.push(read("LICENSE").trim());
-    const prompt = sections.join("\n\n") + "\n";
-    const tokens = encode(prompt).length;
-    if (lite && tokens > 1500)
-      throw new Error("Lite exceeds 1500 o200k_base tokens: " + tokens);
-    files.set("dist/" + name + (lite ? "-lite" : "") + ".md", prompt);
+    files.set("dist/" + name + suffix + ".md", prompt);
   }
   return files;
 }
@@ -168,10 +197,7 @@ export function checkDistribution(files) {
     }
   }
 }
-if (
-  process.argv[1] &&
-  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (isMain(import.meta.url)) {
   const files = distribution();
   if (!process.argv.includes("--check"))
     for (const [path, text] of files) {

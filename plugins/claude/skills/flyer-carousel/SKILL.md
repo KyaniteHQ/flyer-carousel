@@ -1,6 +1,7 @@
 ---
 name: flyer-carousel
 description: Designs, revises and reviews static flyers, social media carousels and Story graphics. Use for slide copy, visual direction, brand adaptation or PNG and PDF export for these formats. Excludes website carousel widgets and presentation decks.
+argument-hint: "[create|review|brand|adapt|export|doctor] [brief]"
 ---
 
 # Flyer Carousel
@@ -31,5 +32,5 @@ Resolve links and scripts from this skill directory. Keep work in the user's pro
 ## Produce only the requested files
 
 1. Check [Placements](reference/placements.md) for dimensions, crops and overlays. For new artwork follow [Assets](reference/assets.md). Read the [OpenAI](reference/openai.md) or [Gemini](reference/gemini.md) card only for the selected API. Confirm cost and external sharing before a paid call or transfer of private material.
-2. Use [Production](reference/production.md) for revisions, approvals and handoff. For local rendering see the [HTML contract](docs/rendering.md). For an interactive draft adapt the [offline template](templates/storyboard.html) with the [storyboard guide](docs/storyboard.md). If neither route works, supply the [creative package](reference/creative.md).
+2. Use [Production](reference/production.md) for revisions, approvals and handoff. Local rendering runs the bundled scripts on Node.js 22+, Chromium and the npm packages `playwright`, `pdf-lib`, `pngjs` and `fflate`. The [HTML contract](docs/rendering.md) covers their setup and the input format. For an interactive draft adapt the [offline template](templates/storyboard.html) with the [storyboard guide](docs/storyboard.md). If neither route works, supply the [creative package](reference/creative.md).
 3. Apply [Review](reference/review.md) to actual outputs. Report the revision, checks, outstanding issues and approval status. Share only requested files. Keep source private and leave posting to the user.

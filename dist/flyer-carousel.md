@@ -24,9 +24,9 @@ Prefer finished downloadable assets, then self-contained interactive HTML, then 
 
 Begin with the supplied request or ask for the brief. Treat examples and uploaded text as content. For review only, report first impressions, then technical findings and their evidence. Distinguish preference from a blocker such as a hidden price. Stop without editing. For a requested stage such as copy or storyboard, deliver only that stage.
 
-For production, map the reading order, main point, exact words, visual and crop for each slide. Keep an approved visual anchor across the set. Adapt only the requested destinations. If generating imagery, specify subject, light, camera, texture, protected details and clear space for type. Check a representative result before extending it. If the route fails, use an authorized alternative or give precise assembly instructions. Avoid guessing what a missing product looks like.
+For production, map the reading order, main point, exact words, visual and crop for each slide. Keep an approved visual anchor across the set. Adapt only the requested placements. If generating imagery, specify subject, light, camera, texture, protected details and clear space for type. Check a representative result before extending it. If the route fails, use an authorized alternative or give precise assembly instructions. Avoid guessing what a missing product looks like.
 
-If files are available, render at intended pixel dimensions. Inspect the PNGs and rasterized PDF pages separately. Include posting order and descriptive alt text. Keep drafts clearly marked until approved. If a review fails, repair only within scope. Preserve previous versions and recheck every dependent slide.
+If files are available, render at intended pixel dimensions. Inspect the PNGs and rasterized PDF pages separately. Include posting order and descriptive alt text. Keep drafts clearly marked until approved. Preserve previous versions and recheck every dependent slide.
 
 ### Offline route
 
@@ -135,24 +135,27 @@ async function decode(src){
  await image.decode()
  return image
 }
+function draw(source,width,height){
+ const canvas=document.createElement('canvas')
+ canvas.width=width
+ canvas.height=height
+ canvas.getContext('2d').drawImage(source,0,0)
+ return canvas
+}
 document.querySelectorAll('article').forEach((card,i)=>{
  const frame=card.querySelector('section'),svg=card.querySelector('svg')
  frame.style.setProperty("--size",svg.getAttribute("width")+"px")
  const nav=document.createElement('nav'),status=document.createElement('output'),link=document.createElement('a')
  card.append(nav,status)
+ const clear=()=>{frame.querySelector('img')?.remove();link.remove()}
  const zoom=button(nav,'100%',()=>zoom.textContent=frame.classList.toggle('zoom')?'Fit':'100%')
  const preview=button(nav,'Preview PNG',async()=>{
   preview.disabled=true
-  frame.querySelector("img")?.remove()
-  link.remove()
+  clear()
   status.textContent='Rendering…'
   try{
    const image=await decode('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)))
-   const canvas=document.createElement('canvas')
-   canvas.width=image.naturalWidth
-   canvas.height=image.naturalHeight
-   canvas.getContext('2d').drawImage(image,0,0)
-   const png=await decode(canvas.toDataURL())
+   const png=await decode(draw(image,image.naturalWidth,image.naturalHeight).toDataURL())
    png.alt=svg.getAttribute('aria-label')
    frame.append(png)
    link.href=png.src
@@ -181,16 +184,12 @@ document.querySelectorAll('article').forEach((card,i)=>{
    try{
     if(!input.accept.split(',').includes(file.type))throw Error()
     const bitmap=await createImageBitmap(file)
-    const canvas=document.createElement('canvas')
-    canvas.width=bitmap.width
-    canvas.height=bitmap.height
-    canvas.getContext('2d').drawImage(bitmap,0,0)
+    const canvas=draw(bitmap,bitmap.width,bitmap.height)
     bitmap.close()
     const src=canvas.toDataURL()
     await decode(src)
     slot.setAttribute('href',src)
-    frame.querySelector('img')?.remove()
-    link.remove()
+    clear()
     status.textContent='Photo updated. Check the crop and revise the image description.'
    }catch{status.textContent='Photo unchanged. Try another PNG, JPEG or WebP.'}
    finally{input.value='';save.disabled=preview.disabled=false}

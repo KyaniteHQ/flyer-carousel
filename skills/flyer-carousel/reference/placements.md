@@ -1,6 +1,6 @@
 # Placement records
 
-Checked 2026-12-13. Review by 2027-03-13 or before relying on changeable limits, whichever comes first. Use the exact requested placement. Recheck official guidance and the current placement preview for crop, overlays, count, accepted files and size limits. Flag missing, expired or inaccessible evidence. Record the source, date, actual dimensions, overlay bounds and next review with the project.
+Checked 2026-12-13. Use the exact requested placement. Before relying on crop, overlays, count, accepted files or size limits, recheck official guidance and the current placement preview. Flag missing, expired or inaccessible evidence. Record the source, date, actual dimensions, overlay bounds and next review with the project.
 
 Coordinates below use the upper left origin. Insets are provisional design allowances in source pixels. They do not guarantee visibility. Keep decorative backgrounds full bleed.
 

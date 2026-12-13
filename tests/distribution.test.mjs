@@ -9,7 +9,7 @@ import { releaseFiles } from "../scripts/release.mjs";
 
 const files = distribution();
 const core = readFileSync("workflows/core.md", "utf8").trim();
-const version = JSON.parse(readFileSync("package.json")).version;
+const { version, dependencies } = JSON.parse(readFileSync("package.json"));
 test("tracked distributions reflect the complete current allowlist", () => {
   checkDistribution(files);
   const changed = new Map(files);
@@ -20,19 +20,16 @@ test("tracked distributions reflect the complete current allowlist", () => {
   assert.throws(() => checkDistribution(changed), /dist\/flyer-carousel.md/);
 });
 test("both prompts carry the shared workflow, version and license", () => {
-  for (const suffix of ["", "-lite"]) {
-    const prompt = files.get("dist/flyer-carousel" + suffix + ".md");
-    assert.ok(prompt.includes(core));
-    assert.ok(prompt.includes(version));
-    assert.ok(prompt.includes(readFileSync("LICENSE", "utf8").trim()));
-    if (suffix) assert.ok(encode(prompt).length <= 1500);
-    else
-      assert.ok(
-        prompt.includes(
-          readFileSync("templates/storyboard.html", "utf8").trim(),
-        ),
-      );
-  }
+  const full = files.get("dist/flyer-carousel.md");
+  const lite = files.get("dist/flyer-carousel-lite.md");
+  const license = readFileSync("LICENSE", "utf8").trim();
+  for (const prompt of [full, lite])
+    for (const part of [core, version, license])
+      assert.ok(prompt.includes(part));
+  assert.ok(encode(lite).length <= 1500);
+  assert.ok(
+    full.includes(readFileSync("templates/storyboard.html", "utf8").trim()),
+  );
 });
 test("each package resolves references and exposes the complete workflow", () => {
   for (const [prefix, invoke] of [
@@ -46,7 +43,10 @@ test("each package resolves references and exposes the complete workflow", () =>
     for (const key of files.keys())
       if (key.startsWith(base + "reference/"))
         assert.ok(body.includes("](" + key.slice(base.length) + ")"), key);
-    assert.doesNotMatch(body, /\{\{(invoke|core)\}\}/);
+    assert.doesNotMatch(body, /\{\{\w+\}\}/);
+    assert.equal(body.includes("argument-hint:"), prefix === "plugins/claude/");
+    for (const dependency of Object.keys(dependencies))
+      assert.ok(body.includes("`" + dependency + "`"), dependency);
     for (const verb of [
       "create",
       "review",

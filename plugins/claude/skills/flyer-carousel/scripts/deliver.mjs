@@ -1,9 +1,7 @@
-import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { zipSync } from "fflate";
-
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+import { sha256, slideFile } from "./artifacts.mjs";
 
 function readRegular(path) {
   if (!lstatSync(path).isFile())
@@ -16,15 +14,11 @@ function orderedFiles({ slides, files }) {
     throw Error("Missing slide list");
   const names = new Set();
   const ordered = slides.map(({ name, file }, index) => {
-    const prefix = String(index + 1).padStart(
-      Math.max(2, String(slides.length).length),
-      "0",
-    );
     if (
       typeof name !== "string" ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) ||
       names.has(name) ||
-      file !== prefix + "-" + name + ".png"
+      file !== slideFile(index, slides.length, name)
     )
       throw Error(
         "Unexpected slide filename or order at position " + (index + 1),
@@ -50,18 +44,18 @@ function deliver(args) {
     );
   const raw = readRegular(join(dir, "manifest.json"));
   const manifest = JSON.parse(raw);
-  const sourceSha256 = hash(readRegular(source));
+  const sourceSha256 = sha256(readRegular(source));
   if (sourceSha256 !== manifest.sourceSha256)
     throw Error("Source changed. Render and review the new revision.");
-  const manifestSha256 = hash(raw);
-  const digest = hash(sourceSha256 + ":" + manifestSha256);
+  const manifestSha256 = sha256(raw);
+  const digest = sha256(sourceSha256 + ":" + manifestSha256);
   const files = orderedFiles(manifest);
   if (output && approved !== digest)
     throw Error("Digest mismatch. Review this revision before delivery.");
   const entries = {};
   for (const file of files) {
     const bytes = readRegular(join(dir, file));
-    if (hash(bytes) !== manifest.files[file])
+    if (sha256(bytes) !== manifest.files[file])
       throw Error("Changed artifact: " + file);
     // Package the exact bytes just checked, even if another render starts.
     if (output) entries[file] = bytes;
@@ -69,8 +63,8 @@ function deliver(args) {
   if (output) {
     const archive = zipSync(entries, { level: 0 });
     if (
-      hash(readRegular(source)) !== sourceSha256 ||
-      hash(readRegular(join(dir, "manifest.json"))) !== manifestSha256
+      sha256(readRegular(source)) !== sourceSha256 ||
+      sha256(readRegular(join(dir, "manifest.json"))) !== manifestSha256
     )
       throw Error("Source or manifest changed during delivery");
     writeFileSync(output, archive, { flag: "wx", mode: 0o600 });

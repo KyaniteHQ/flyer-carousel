@@ -1,11 +1,19 @@
-import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createRequire } from "node:module";
+import { sha256, slideFile } from "./artifacts.mjs";
 import { inspectDocument, inspectSlide } from "./inspect.mjs";
 
 const require = createRequire(import.meta.url);
-const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+// Fits the common 1080 px wide formats without a resize.
+const VIEWPORT = 2400;
+// Bound the browser memory one capture can take.
+const MAX_SIDE = 8192;
+const MAX_AREA = 32_000_000;
+// A CSS pixel is 1/96 inch and a PDF point 1/72 inch.
+const POINTS_PER_PIXEL = 0.75;
+const MAX_THUMBNAIL = { width: 320, height: 480 };
+const GUTTER = 16;
 const [input, output, ...extra] = process.argv.slice(2);
 const doctor = input === "doctor" && !output;
 
@@ -14,7 +22,7 @@ async function capture(browser, source) {
     javaScriptEnabled: false,
     offline: true,
     serviceWorkers: "block",
-    viewport: { width: 2400, height: 2400 },
+    viewport: { width: VIEWPORT, height: VIEWPORT },
     deviceScaleFactor: 1,
     reducedMotion: "reduce",
   });
@@ -54,14 +62,14 @@ async function capture(browser, source) {
     ),
   );
   if (
-    extent.width > 8192 ||
-    extent.height > 8192 ||
-    extent.width * extent.height > 32_000_000
+    extent.width > MAX_SIDE ||
+    extent.height > MAX_SIDE ||
+    extent.width * extent.height > MAX_AREA
   )
     throw Error(
       "Capture viewport limit exceeded. Use fixed slide sizes up to 8192 px per side and 32 megapixels combined viewport area.",
     );
-  if (extent.width > 2400 || extent.height > 2400)
+  if (extent.width > VIEWPORT || extent.height > VIEWPORT)
     await page.setViewportSize(extent);
   // Media queries can change the selected assets and fonts after resizing.
   const slides = await page.evaluate(inspectDocument);
@@ -84,21 +92,15 @@ async function capture(browser, source) {
       nodeId,
       selector: "*",
     });
-    const families = new Set();
-    for (const id of [nodeId, ...descendants.nodeIds]) {
-      const { fonts } = await session.send("CSS.getPlatformFontsForNode", {
-        nodeId: id,
-      });
-      for (const font of fonts) families.add(font.familyName);
-    }
-    const file =
-      String(index + 1).padStart(
-        Math.max(2, String(slides.length).length),
-        "0",
-      ) +
-      "-" +
-      slide.name +
-      ".png";
+    const used = await Promise.all(
+      [nodeId, ...descendants.nodeIds].map((id) =>
+        session.send("CSS.getPlatformFontsForNode", { nodeId: id }),
+      ),
+    );
+    const families = new Set(
+      used.flatMap(({ fonts }) => fonts.map((font) => font.familyName)),
+    );
+    const file = slideFile(index, slides.length, slide.name);
     Object.assign(slide, geometry, { file, fonts: [...families] });
     pngs.push(
       await element.screenshot({ animations: "disabled", scale: "css" }),
@@ -112,7 +114,11 @@ async function capture(browser, source) {
 }
 
 function thumbnailSize({ width, height }) {
-  const scale = Math.min(320 / width, 480 / height, 1);
+  const scale = Math.min(
+    MAX_THUMBNAIL.width / width,
+    MAX_THUMBNAIL.height / height,
+    1,
+  );
   return {
     width: Math.round(width * scale) || 1,
     height: Math.round(height * scale) || 1,
@@ -146,11 +152,11 @@ async function artifacts({ slides, pngs }, PNG, PDFDocument) {
   const files = new Map();
   const columns = Math.min(4, Math.ceil(Math.sqrt(slides.length)));
   const sizes = slides.map(thumbnailSize);
-  const rowHeight = 16 + Math.max(...sizes.map((s) => s.height));
-  const colWidth = 16 + Math.max(...sizes.map((s) => s.width));
+  const rowHeight = GUTTER + Math.max(...sizes.map((s) => s.height));
+  const colWidth = GUTTER + Math.max(...sizes.map((s) => s.width));
   const sheet = new PNG({
-    width: columns * colWidth + 16,
-    height: Math.ceil(slides.length / columns) * rowHeight + 16,
+    width: columns * colWidth + GUTTER,
+    height: Math.ceil(slides.length / columns) * rowHeight + GUTTER,
   });
   sheet.data.fill(255);
   for (const [i, { width, height, file }] of slides.entries()) {
@@ -159,7 +165,10 @@ async function artifacts({ slides, pngs }, PNG, PDFDocument) {
     if (pixels.width !== width || pixels.height !== height)
       throw Error(file + " has the wrong pixel size");
     const image = await pdf.embedPng(bytes);
-    const page = pdf.addPage([width * 0.75, height * 0.75]);
+    const page = pdf.addPage([
+      width * POINTS_PER_PIXEL,
+      height * POINTS_PER_PIXEL,
+    ]);
     page.drawImage(image, page.getSize());
     const thumb = thumbnail(PNG, pixels);
     PNG.bitblt(
@@ -170,9 +179,9 @@ async function artifacts({ slides, pngs }, PNG, PDFDocument) {
       thumb.width,
       thumb.height,
       (i % columns) * colWidth +
-        16 +
-        Math.floor((colWidth - 16 - thumb.width) / 2),
-      Math.floor(i / columns) * rowHeight + 16,
+        GUTTER +
+        Math.floor((colWidth - GUTTER - thumb.width) / 2),
+      Math.floor(i / columns) * rowHeight + GUTTER,
     );
     files.set(file, bytes);
   }
@@ -182,8 +191,8 @@ async function artifacts({ slides, pngs }, PNG, PDFDocument) {
     pages.length !== slides.length ||
     pages.some(
       (page, i) =>
-        page.getWidth() !== slides[i].width * 0.75 ||
-        page.getHeight() !== slides[i].height * 0.75,
+        page.getWidth() !== slides[i].width * POINTS_PER_PIXEL ||
+        page.getHeight() !== slides[i].height * POINTS_PER_PIXEL,
     )
   )
     throw Error("PDF page dimensions or count differ from slides");
@@ -237,14 +246,14 @@ async function run() {
   }
   const files = await artifacts(result, PNG, PDFDocument);
   const manifest = {
-    sourceSha256: hash(source),
+    sourceSha256: sha256(source),
     renderer: { ...versions, scale: 1 },
     slides: result.slides,
     files: Object.fromEntries(
-      [...files].map(([file, bytes]) => [file, hash(bytes)]),
+      [...files].map(([file, bytes]) => [file, sha256(bytes)]),
     ),
   };
-  if (hash(await readFile(input)) !== manifest.sourceSha256)
+  if (sha256(await readFile(input)) !== manifest.sourceSha256)
     throw Error("Input changed during render");
   // Reserve exclusively. An interrupted folder without its final manifest is incomplete.
   await mkdir(output, { mode: 0o700 });

@@ -1,4 +1,6 @@
-// Runs in Chromium through Playwright's evaluation context. Page scripts stay disabled.
+// Playwright serializes these functions into the page, so each must stay
+// self-contained: no imports or module-level references. Page scripts stay
+// disabled in the capture context.
 export async function inspectDocument() {
   const all = [...document.querySelectorAll("*")];
   if (
@@ -294,11 +296,9 @@ export function inspectSlide(slide) {
         y = r.top + r.height / 2;
       if (x < 0 || x >= innerWidth || y < 0 || y >= innerHeight)
         fail("has text outside the inspection viewport");
-      {
-        const hit = document.elementFromPoint(x, y);
-        if (hit && hit !== el && !hit.contains(el))
-          fail("has potentially obscured text");
-      }
+      const hit = document.elementFromPoint(x, y);
+      if (hit && hit !== el && !hit.contains(el))
+        fail("has potentially obscured text");
     }
   }
   return {
