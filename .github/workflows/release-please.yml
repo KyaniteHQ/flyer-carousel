@@ -26,6 +26,7 @@ jobs:
       issues: write
     outputs:
       tag: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
       branch: ${{ steps.release.outputs.prs_created == 'true' && fromJSON(steps.release.outputs.pr).headBranchName || '' }}
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
@@ -68,7 +69,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the tag belongs to main and matches the package
+        env:
+          RELEASE_SHA: ${{ needs.release.outputs.sha }}
         run: |
+          if [[ -n "$RELEASE_SHA" ]]; then test "$(git rev-parse HEAD)" = "$RELEASE_SHA"; fi
           git merge-base --is-ancestor HEAD origin/main
           test "$TAG" = "v$(jq -r .version package.json)"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -83,24 +87,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
-          assets() {
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.name, .digest] | @tsv'
-          }
-          existing=$(assets)
-          missing=()
-          for file in *; do
-            digest=$(awk -v name="$file" '$1 == name {print $2}' <<< "$existing")
-            if [[ -z "$digest" ]]; then
-              missing+=("$file")
-            elif [[ "$digest" != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
-              echo "::error::Existing asset differs: $file"
-              exit 1
-            fi
-          done
-          if (( ${#missing[@]} )); then
-            gh release upload "$TAG" "${missing[@]}" --repo "$GITHUB_REPOSITORY"
-          fi
-          verified=$(assets)
-          for file in *; do
-            grep -Fxq "$file"$'\t'"sha256:$(sha256sum "$file" | cut -d' ' -f1)" <<< "$verified"
-          done
+          # Old tags predate the uploader. Use the helper from this workflow's main commit.
+          git show "$GITHUB_SHA:scripts/upload.mjs" > "$RUNNER_TEMP/upload.mjs"
+          node "$RUNNER_TEMP/upload.mjs"
+      - name: Publish the verified draft
+        if: needs.release.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
