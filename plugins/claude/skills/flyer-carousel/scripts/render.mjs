@@ -41,7 +41,6 @@ async function capture(browser, source) {
     if (message.type() === "error") blocked = true;
   });
   await page.goto(url);
-  const slides = await page.evaluate(inspectDocument);
   const extent = await page.locator(".slide").evaluateAll((nodes) =>
     nodes.reduce(
       (size, node) => {
@@ -54,8 +53,18 @@ async function capture(browser, source) {
       { width: innerWidth, height: innerHeight },
     ),
   );
+  if (
+    extent.width > 8192 ||
+    extent.height > 8192 ||
+    extent.width * extent.height > 32_000_000
+  )
+    throw Error(
+      "Capture viewport limit exceeded. Use fixed slide sizes up to 8192 px per side and 32 megapixels combined viewport area.",
+    );
   if (extent.width > 2400 || extent.height > 2400)
     await page.setViewportSize(extent);
+  // Media queries can change the selected assets and fonts after resizing.
+  const slides = await page.evaluate(inspectDocument);
   const session = await context.newCDPSession(page);
   await session.send("DOM.enable");
   await session.send("CSS.enable");

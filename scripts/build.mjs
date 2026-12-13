@@ -61,8 +61,20 @@ export function distribution() {
       base + "SKILL.md",
       source
         .replaceAll("{{invoke}}", () => invoke)
-        .replace("{{core}}", () => core),
+        .replaceAll("](../workflows/core.md)", "](reference/creative.md)")
+        .replaceAll("](../docs/", "](docs/")
+        .replaceAll("](../templates/", "](templates/"),
     );
+    files.set(base + "reference/creative.md", core + "\n");
+    files.set(
+      base + "SOURCES.md",
+      read("skill/SOURCES.md").replace(
+        "](../ATTRIBUTION.md)",
+        "](ATTRIBUTION.md)",
+      ),
+    );
+    if (!prefix.includes("claude"))
+      files.set(base + "agents/openai.yaml", read("skill/agents/openai.yaml"));
     files.set(base + "package.json", json(pkg));
     files.set(base + "package-lock.json", json(lock));
     for (const path of extras) files.set(base + path, read(path));

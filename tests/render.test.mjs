@@ -218,7 +218,7 @@ test("never silently skips a covered price below the initial viewport", (t) => {
     ),
   );
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /obscured|outside/i);
+  assert.match(result.stderr, /obscured/i);
 });
 test("rejects a masked price even if its geometry fits", (t) => {
   const { run } = fixture(t);
@@ -257,5 +257,76 @@ test("embedded face loads and is used on rendered text", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(
     JSON.parse(read("manifest.json")).slides[0].fonts.includes("Geist"),
+  );
+});
+
+test("renders a visible price below the initial viewport", (t) => {
+  const { run, read } = fixture(t);
+  const result = run(
+    slide("tall", 3508, '<b style="position:absolute;bottom:15px">85 ₺</b>'),
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(PNG.sync.read(read("01-tall.png")).height, 3508);
+  assert.equal(JSON.parse(read("manifest.json")).slides[0].text, "85 ₺");
+});
+test("checks fonts selected by the expanded capture viewport", (t) => {
+  const { run } = fixture(t);
+  const result = run(
+    "<style>.slide{width:3000px}@media(min-width:2800px){.slide{font-family:AbsentWide12345,serif}}</style>" +
+      slide("wide", 216, "Wide"),
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Missing first-choice font AbsentWide12345/i);
+});
+test("bounds the capture viewport before expanding", (t) => {
+  const { run } = fixture(t);
+  const result = run(slide("large", 9000, "Large"));
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /viewport limit/i);
+});
+for (const [name, markup] of [
+  [
+    "definition",
+    '<defs><text id="unused">Unused</text><text id="price" x="20" y="60">85 ₺</text></defs><use href="#price"/>',
+  ],
+  [
+    "symbol",
+    '<symbol id="label"><text x="20" y="60">85 ₺</text></symbol><use href="#label"/>',
+  ],
+  [
+    "pattern",
+    '<defs><pattern id="price" width="1" height="1"><text x="20" y="60">85 ₺</text></pattern></defs><rect width="180" height="180" fill="url(#price)"/>',
+  ],
+])
+  test("rejects referenced SVG text in a " + name, (t) => {
+    const { run } = fixture(t);
+    const result = run(
+      slide("price", 216, '<svg width="200" height="200">' + markup + "</svg>"),
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /inline.*SVG text/i);
+  });
+test("renders decorative use and ignores unused text definitions", (t) => {
+  const { run, read } = fixture(t);
+  const result = run(
+    '<svg class="slide" data-name="art" data-alt="Green square" height="216" style="display:block"><defs><text id="unused">Unused</text><rect id="square" width="120" height="120" fill="lime"/></defs><use href="#square"/></svg>',
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(read("manifest.json")).slides[0].text, "");
+  assert.equal(
+    PNG.sync.read(read("01-art.png")).data[4 * (216 * 50 + 50) + 1],
+    255,
+  );
+});
+test("separates SVG text blocks and tight baselines and collapses source whitespace", (t) => {
+  const { run, read } = fixture(t);
+  const result =
+    run(`<svg class="slide" data-name="price" data-alt="Price" height="216" style="display:block;width:400px">
+ <text x="20" y="60" font-size="52"><tspan>Page</tspan><tspan x="20" dy="48">two</tspan></text>
+ <text x="20" y="180">Our    price</text><text x="200" y="180">85 ₺</text></svg>`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    JSON.parse(read("manifest.json")).slides[0].text,
+    "Page\ntwo\nOur price\n85 ₺",
   );
 });

@@ -24,6 +24,45 @@ export async function inspectDocument() {
     names.add(name);
     return { name, alt };
   });
+  // SVG instances paint outside the light DOM. Follow local references,
+  // including nested uses and inherited patterns, without counting unused defs.
+  const visited = new Set();
+  function checkReference(href) {
+    if (!href) return;
+    const url = new URL(href, document.baseURI);
+    if (!url.hash || url.href.split("#")[0] !== location.href)
+      throw Error("Use a local SVG reference");
+    const target = document.getElementById(
+      decodeURIComponent(url.hash.slice(1)),
+    );
+    if (!target || visited.has(target)) return;
+    visited.add(target);
+    if (
+      (target.matches("text,tspan,textPath,foreignObject") &&
+        target.textContent.trim()) ||
+      [...target.querySelectorAll("text,tspan,textPath,foreignObject")].some(
+        (node) => node.textContent.trim(),
+      )
+    )
+      throw Error(
+        "Inline the SVG text on the slide so its font, visibility and copy can be checked.",
+      );
+    for (const node of [target, ...target.querySelectorAll("use,pattern")])
+      if (node.matches("use,pattern")) checkReference(node.href.baseVal);
+  }
+  for (const el of all) {
+    if (!(el instanceof SVGElement) || !el.closest(".slide")) continue;
+    if (
+      el.matches("use") &&
+      !el.closest("defs, mask, clipPath, symbol, pattern")
+    )
+      checkReference(el.href.baseVal);
+    const style = getComputedStyle(el);
+    for (const paint of [style.fill, style.stroke]) {
+      const href = paint.match(/^url\("([^"]+)"\)/)?.[1];
+      if (href) checkReference(href);
+    }
+  }
   const images = new Set(
     [...document.images].map((img) => img.currentSrc || img.src),
   );
@@ -124,6 +163,10 @@ export async function inspectDocument() {
 export function inspectSlide(slide) {
   const box = slide.getBoundingClientRect();
   const { width, height } = box;
+  if (width > innerWidth || height > innerHeight)
+    throw Error(
+      "Slide exceeds the inspection viewport after resizing. Use fixed dimensions.",
+    );
   const fail = (reason) => {
     throw Error(slide.dataset.name + " " + reason);
   };
@@ -141,7 +184,9 @@ export function inspectSlide(slide) {
   )
     fail("is hidden");
   let svgText = "",
-    previousLine;
+    previousLine,
+    previousBlock,
+    previousBaseline;
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {
@@ -163,12 +208,22 @@ export function inspectSlide(slide) {
       fail("contains hidden text");
     if (slide instanceof SVGSVGElement) {
       const first = lines[0];
+      const block = el.closest("text");
+      const baseline =
+        block && el instanceof SVGTextContentElement && el.getNumberOfChars()
+          ? el.getStartPositionOfChar(0).y
+          : null;
       if (
         previousLine &&
-        (first.top >= previousLine.bottom || first.bottom <= previousLine.top)
+        (block !== previousBlock ||
+          baseline !== previousBaseline ||
+          first.top >= previousLine.bottom ||
+          first.bottom <= previousLine.top)
       )
-        svgText += "\n";
-      svgText += text.data;
+        svgText = svgText.trimEnd() + "\n";
+      svgText += text.data.replace(/[ \t\r\n]+/g, " ");
+      previousBlock = block;
+      previousBaseline = baseline;
       previousLine = lines.at(-1);
     }
     for (const r of lines) {
@@ -206,6 +261,8 @@ export function inspectSlide(slide) {
   return {
     width,
     height,
-    text: (slide.innerText ?? svgText).trim(),
+    text: (
+      slide.innerText ?? svgText.replace(/ *\n */g, "\n").replace(/ +/g, " ")
+    ).trim(),
   };
 }

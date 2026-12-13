@@ -42,7 +42,10 @@ test("each package resolves references and exposes the complete workflow", () =>
   ]) {
     const base = prefix + "skills/flyer-carousel/";
     const body = files.get(base + "SKILL.md");
-    assert.ok(body.includes(core));
+    assert.equal(files.get(base + "reference/creative.md").trim(), core);
+    for (const key of files.keys())
+      if (key.startsWith(base + "reference/"))
+        assert.ok(body.includes("](" + key.slice(base.length) + ")"), key);
     assert.doesNotMatch(body, /\{\{(invoke|core)\}\}/);
     for (const verb of [
       "create",
