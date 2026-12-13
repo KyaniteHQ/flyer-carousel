@@ -43,7 +43,13 @@ export async function inspectDocument() {
     if (!root && el.matches("defs,mask,clipPath,symbol,pattern,marker,filter"))
       return;
     const style = getComputedStyle(el);
-    if (!root && style.display === "none") return;
+    // An instance inherits styles from its use site, not the source tree.
+    if (!instance && style.display === "none") return;
+    for (const effect of [style.maskImage, style.clipPath]) {
+      for (const [, href] of effect.matchAll(/url\("([^"]+)"\)/g)) {
+        if (!href.startsWith("data:")) checkReference(href);
+      }
+    }
     if (
       instance &&
       el.matches("text,tspan,textPath,foreignObject") &&

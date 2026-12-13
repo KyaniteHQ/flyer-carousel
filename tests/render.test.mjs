@@ -286,6 +286,18 @@ test("bounds the capture viewport before expanding", (t) => {
 });
 for (const [name, markup] of [
   [
+    "mask pattern",
+    '<defs><pattern id="p" width="1" height="1"><text>85</text></pattern><mask id="m"><rect width="150" height="150" fill="url(#p)"/></mask></defs><rect width="150" height="150" mask="url(#m)"/>',
+  ],
+  [
+    "styled instance",
+    '<defs><g id="label"><text style="display:var(--show,none)">85</text></g></defs><use href="#label" style="--show:inline"/>',
+  ],
+  [
+    "hidden filter primitive",
+    '<defs><text id="p">85</text><filter id="f"><feImage href="#p" display="none"/></filter></defs><rect width="150" height="150" filter="url(#f)"/>',
+  ],
+  [
     "marker",
     '<defs><marker id="m" markerWidth="100" markerHeight="80" markerUnits="userSpaceOnUse"><text x="5" y="20">85 ₺</text></marker></defs><path d="M5 30h20" marker-end="url(#m)"/>',
   ],
@@ -325,7 +337,7 @@ for (const [name, markup] of [
 test("renders decorative use and ignores unused text definitions", (t) => {
   const { run, read } = fixture(t);
   const result = run(
-    '<svg class="slide" data-name="art" data-alt="Green square" height="216" style="display:block"><defs><text id="unused">Unused</text><rect id="square" width="120" height="120" fill="lime"/></defs><use href="#square"/></svg>',
+    '<svg class="slide" data-name="art" data-alt="Green square" height="216" style="display:block"><defs><mask id="unused-mask"><text>Draft</text></mask><text id="unused">Unused</text><rect id="square" width="120" height="120" fill="lime"/></defs><use href="#square"/></svg>',
   );
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(read("manifest.json")).slides[0].text, "");
