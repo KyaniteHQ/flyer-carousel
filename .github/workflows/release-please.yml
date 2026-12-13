@@ -1,0 +1,106 @@
+name: Release Please
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to repair missing assets only (leave blank to run Release Please)
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && !inputs.tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag_name }}
+      branch: ${{ steps.release.outputs.prs_created == 'true' && fromJSON(steps.release.outputs.pr).headBranchName || '' }}
+    steps:
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Bot-created refs can skip push and pull_request triggers.
+  check-pr:
+    needs: release
+    if: needs.release.outputs.branch
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Check the release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.release.outputs.branch }}
+        run: gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+
+  assets:
+    needs: release
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (inputs.tag || needs.release.outputs.tag)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || needs.release.outputs.tag }}
+    steps:
+      - name: Require a stable release tag
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the tag belongs to main and matches the package
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "$TAG" = "v$(jq -r .version package.json)"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run release
+      - name: Attach missing files and verify remote digests
+        working-directory: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          assets() {
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | [.name, .digest] | @tsv'
+          }
+          existing=$(assets)
+          missing=()
+          for file in *; do
+            digest=$(awk -v name="$file" '$1 == name {print $2}' <<< "$existing")
+            if [[ -z "$digest" ]]; then
+              missing+=("$file")
+            elif [[ "$digest" != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
+              echo "::error::Existing asset differs: $file"
+              exit 1
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            gh release upload "$TAG" "${missing[@]}" --repo "$GITHUB_REPOSITORY"
+          fi
+          verified=$(assets)
+          for file in *; do
+            grep -Fxq "$file"$'\t'"sha256:$(sha256sum "$file" | cut -d' ' -f1)" <<< "$verified"
+          done
