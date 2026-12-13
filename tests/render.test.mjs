@@ -167,3 +167,27 @@ for (const [reason, body, diagnostic] of [
     assert.match(result.stderr, diagnostic);
     assert.equal(existsSync(join(cwd, "out")), false);
   });
+
+test("renders a root SVG beside HTML and records its text", (t) => {
+  const { run, read } = fixture(t);
+  const result = run(
+    slide("one", 216, "Page one") +
+      '<svg class="slide" data-name="two" data-alt="Second" width="216" height="216" style="display:block"><text x="20" y="60">Page two</text></svg>',
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(read("manifest.json")).slides[1].text, "Page two");
+});
+test("renders a mask defined in the same SVG", (t) => {
+  const { run, read } = fixture(t);
+  const result = run(
+    slide(
+      "mask",
+      216,
+      '<svg width="200" height="200"><defs><mask id="half"><rect width="100" height="200" fill="white"/></mask></defs><rect width="200" height="200" fill="lime" style="mask-image:url(#half)"/></svg>',
+    ),
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const { data } = PNG.sync.read(read("01-mask.png"));
+  assert.equal(data[4 * (216 * 50 + 50) + 1], 255);
+  assert.equal(data[4 * (216 * 50 + 150) + 1], 0);
+});

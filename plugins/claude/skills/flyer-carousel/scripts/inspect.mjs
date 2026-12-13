@@ -35,7 +35,9 @@ export async function inspectDocument() {
       if (pseudo && style.content === "none") continue;
       for (const field of [
         style.backgroundImage,
-        style.maskImage,
+        style.maskImage.replace(/url\("#([^"]+)"\)/g, (url, id) =>
+          document.getElementById(id) instanceof SVGMaskElement ? "none" : url,
+        ),
         style.borderImageSource,
         style.listStyleImage,
         style.content,
@@ -92,6 +94,21 @@ export async function inspectDocument() {
         "local(" + JSON.stringify(family) + ")",
       ).load();
     } catch {
+      // local() looks up a face name. A family can still resolve without one.
+      const probe = document.createElement("canvas").getContext("2d");
+      const widths = (prefix) =>
+        ["serif", "sans-serif", "monospace"].map((generic) => {
+          probe.font = "48px " + prefix + generic;
+          return probe.measureText("MWim 1080").width;
+        });
+      const fallback = widths("");
+      if (
+        new Set(fallback).size > 1 &&
+        new Set(widths(JSON.stringify(family) + ", ")).size === 1
+      ) {
+        available.add(family.toLowerCase());
+        continue;
+      }
       throw Error(
         "Missing first-choice font " +
           family +
@@ -111,8 +128,8 @@ export function inspectSlide(slide) {
   };
   if (
     ![width, height].every((v) => Number.isInteger(v) && v > 0) ||
-    width !== slide.offsetWidth ||
-    height !== slide.offsetHeight ||
+    width !== (slide.offsetWidth ?? slide.clientWidth) ||
+    height !== (slide.offsetHeight ?? slide.clientHeight) ||
     getComputedStyle(slide).transform !== "none"
   )
     fail("requires integer dimensions and no scaling or transform");
@@ -159,5 +176,14 @@ export function inspectSlide(slide) {
       }
     }
   }
-  return { width, height, text: slide.innerText.trim() };
+  return {
+    width,
+    height,
+    text: (
+      slide.innerText ??
+      Array.from(slide.querySelectorAll("text"), (el) => el.textContent).join(
+        "\n",
+      )
+    ).trim(),
+  };
 }
