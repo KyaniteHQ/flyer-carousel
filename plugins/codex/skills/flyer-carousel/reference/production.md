@@ -1,6 +1,6 @@
 # Production
 
-Use a private project directory for one brand. Read its manifest.json when resuming. Confirm the selected revision and compare its input hashes with current files. Never reuse assets from a different project by default.
+Use a private project directory for one brand. Read its manifest.json when resuming. Confirm the selected revision and compare its input hashes with current files. When the user names one HTML file and no manifest exists, that file is the selected revision as it stands. Render it into a new directory under exports/ beside it, such as exports/r001/. Never reuse assets from a different project by default.
 
 ## Save a revision
 
@@ -10,7 +10,7 @@ A corrected fact, changed asset or different render setting invalidates every de
 
 ## Render and inspect
 
-Work from the installed skill directory with absolute paths to the project. Prefer available compatible automation. The reference route is the bundled renderer. The [HTML contract](../docs/rendering.md) holds its setup and input rules. Run doctor before setup. Ask permission before installing packages or a browser.
+Work from the skill directory with absolute paths to the project. Prefer available compatible automation. The reference route is the bundled renderer. The [HTML contract](../docs/rendering.md) holds its setup and input rules. Run doctor before setup. Ask permission before installing packages or a browser.
 
 Write the input to that contract with unnumbered data-name slugs. Use a script to embed files. Keep text in flow within positioned areas. Run these commands with real paths.
 
