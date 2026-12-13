@@ -1,0 +1,4 @@
+01-kordon.png	İzmir Çayı. Ege kıyıları. Bir çay? Kordon’dayım. Güneş batmadan gelsene. Kordon’da gün batımı. Masada ince belli bir bardak çay. Kordon • İzmir
+02-vapur.png	İzmir Çayı. Ege kıyıları. Yoldayım. Vapur az önce kalktı, martılar da peşimizde. Martılar körfezi geçen vapurun peşinde. Kordon • İzmir
+03-dem.png	İzmir Çayı. Ege kıyıları. Demli mi? Beni bilirsin. Şöyle tavşan kanı olsun. Çaydanlığın ağzından bardağa koyu kırmızı çay akıyor. Kordon • İzmir
+04-sohbet.png	İzmir Çayı. Ege kıyıları. Kalsana. Lafın yarısında kalkılır mı hiç? Birer çay daha söyleyelim. İki arkadaş denize karşı çay bardaklarını tokuşturuyor. Kordon • İzmir
