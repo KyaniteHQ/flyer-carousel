@@ -1,10 +1,10 @@
 # Render static slides locally
 
-Rendering needs Node.js 22 or later, Chromium and the packages in `package-lock.json`. Install the packages beside that lock file. For an installed skill, run `npm ci --omit=dev --ignore-scripts` in a writable copy. In a repository checkout, run `npm ci --ignore-scripts` at the root. Keep private artwork and output outside the installation.
+Rendering needs Node.js 22 or later, Chromium and the packages in `package-lock.json`. Install the packages beside that lock file. For an installed skill, copy the skill directory to a writable folder the user approves, outside the project and the plugin cache, and run `npm ci --omit=dev --ignore-scripts` in that copy. In a repository checkout, run `npm ci --ignore-scripts` at the root. Keep private artwork and output outside the installation.
 
 Use a compatible local Chromium executable by setting `CHROMIUM_PATH` to its absolute path. Otherwise Playwright looks for its matching browser. If you choose to download that browser separately, run `npx playwright install chromium` after installing the packages.
 
-Run these commands from the skill directory, which is `skill/` in a checkout.
+Run these commands from the skill directory. That is the installed skill, its writable copy once the packages are there, or `skill/` in a checkout.
 
 ```sh
 node scripts/render.mjs doctor
