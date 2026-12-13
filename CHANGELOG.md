@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.3...v0.2.0) (2026-12-13)
+
+
+### Features
+
+* lead promotional designs with visual storytelling ([#17](https://github.com/KyaniteHQ/flyer-carousel/issues/17)) ([f4c8f00](https://github.com/KyaniteHQ/flyer-carousel/commit/f4c8f0010401b1d2e29d676e3263ca4364c811f7))
+
 ## [0.1.3](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.2...v0.1.3) (2026-12-13)
 
 
