@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.1...v0.1.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* close four gaps in the export and adapt guidance ([#11](https://github.com/KyaniteHQ/flyer-carousel/issues/11)) ([92228bc](https://github.com/KyaniteHQ/flyer-carousel/commit/92228bc520e77a50142c89680f16b72259237944))
+
 ## [0.1.1](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.0...v0.1.1) (2026-12-13)
 
 
