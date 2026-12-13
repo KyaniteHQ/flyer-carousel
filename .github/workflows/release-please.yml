@@ -51,6 +51,9 @@ jobs:
 
   assets:
     needs: release
+    concurrency:
+      group: assets-${{ inputs.tag || needs.release.outputs.tag }}
+      cancel-in-progress: false
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' &&
       (inputs.tag || needs.release.outputs.tag)
@@ -94,4 +97,10 @@ jobs:
         if: needs.release.outputs.tag
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          latest=false
+          if [[ $(printf '%s\n' "$current" "$TAG" | sort -V | tail -1) == "$TAG" ]]; then
+            latest=true
+          fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest="$latest"
