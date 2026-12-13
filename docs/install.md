@@ -24,7 +24,7 @@ Select the installed skill from the skills menu or try `$flyer-carousel doctor`.
 
 ### Portable skill
 
-Run `npx skills add KyaniteHQ/flyer-carousel --skill flyer-carousel` and choose your agent. For manual installation download [the portable ZIP](https://github.com/KyaniteHQ/flyer-carousel/releases/download/v0.1.0/flyer-carousel-skill.zip) and extract the entire flyer-carousel folder under your host's skills directory. Keep its references and scripts beside SKILL.md. The [release](https://github.com/KyaniteHQ/flyer-carousel/releases/tag/v0.1.0) also provides individual plugin archives. Extract each in a separate directory. Check downloaded files against SHA256SUMS.
+Run `npx skills add KyaniteHQ/flyer-carousel --skill flyer-carousel` and choose your agent. For manual installation download [the portable ZIP](https://github.com/KyaniteHQ/flyer-carousel/releases/latest/download/flyer-carousel-skill.zip) and extract the entire flyer-carousel folder under your host's skills directory. Keep its references and scripts beside SKILL.md. The [release](https://github.com/KyaniteHQ/flyer-carousel/releases/latest) also provides individual plugin archives. Extract each in a separate directory. Check downloaded files against SHA256SUMS.
 
 ### Local export
 

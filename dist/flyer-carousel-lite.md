@@ -1,4 +1,4 @@
-# Flyer Carousel Lite v0.1.0
+# Flyer Carousel Lite v0.1.0 <!-- x-release-please-version -->
 
 ## Direct the work
 

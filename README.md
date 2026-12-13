@@ -4,7 +4,7 @@ Turn a brief and a few images into a flyer or a carousel you can review, revise 
 
 [![KyaniteLabs flyer. Three illustrated layers connect a web interface to the hardware underneath. We build web, mobile, device, and AI systems.](examples/01-studio.png)](examples/01-studio.png)
 
-[Use in chat](#use-in-chat) · [Install the skill](#install-the-skill) · [Try the offline storyboard](https://github.com/KyaniteHQ/flyer-carousel/releases/download/v0.1.0/storyboard.html)
+[Use in chat](#use-in-chat) · [Install the skill](#install-the-skill) · [Try the offline storyboard](https://github.com/KyaniteHQ/flyer-carousel/releases/latest/download/storyboard.html)
 
 ## Try one brief
 
@@ -43,4 +43,4 @@ Prefer a native plugin? See [Claude Code, Codex and manual installation](docs/in
 
 By default the agent asks about meaningful choices and waits for approval of the set. Say **guided** to review each stage or **autonomous** to see a complete candidate first. You control copy changes, paid calls and where private material may go. Check the actual files before posting.
 
-[Compatibility and setup](docs/install.md) · [Design methods](docs/design-study.md) · [Contributing](CONTRIBUTING.md) · [Attribution](ATTRIBUTION.md) · [MIT license](LICENSE)
+[Compatibility and setup](docs/install.md) · [Design methods](docs/design-study.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Attribution](ATTRIBUTION.md) · [MIT license](LICENSE)

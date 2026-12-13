@@ -131,7 +131,11 @@ export function distribution() {
   );
   for (const lite of [false, true]) {
     const sections = [
-      "# Flyer Carousel " + (lite ? "Lite" : "Full") + " v" + version,
+      "# Flyer Carousel " +
+        (lite ? "Lite" : "Full") +
+        " v" +
+        version +
+        " <!-- x-release-please-version -->",
       core,
       read(lite ? "workflows/lite.md" : "workflows/chat.md").trim(),
     ];

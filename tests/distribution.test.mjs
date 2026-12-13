@@ -114,3 +114,32 @@ test("packaged Markdown links resolve inside each package", () => {
     }
   }
 });
+
+test("release metadata covers every versioned distribution", () => {
+  const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+  assert.equal(readJson(".release-please-manifest.json")["."], version);
+  const root = readJson("release-please-config.json").packages["."];
+  const extras = root["extra-files"];
+  for (const [path, content] of files) {
+    if (path.startsWith("dist/")) {
+      assert.ok(extras.includes(path), path);
+      assert.ok(
+        content.split("\n")[0].includes("x-release-please-version"),
+        path,
+      );
+    } else if (path.endsWith(".json") && JSON.parse(content).version) {
+      assert.ok(extras.includes(path), path);
+      if (path.endsWith("package-lock.json")) {
+        assert.equal(JSON.parse(content).packages[""].version, version);
+        assert.ok(
+          extras.some(
+            (entry) =>
+              entry.path === path &&
+              entry.jsonpath === "$.packages[''].version",
+          ),
+          path,
+        );
+      }
+    }
+  }
+});

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.12.0/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "draft": true,
+      "force-tag-creation": true,
+      "include-component-in-tag": false,
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": false,
+      "extra-files": [
+        "plugins/claude/.claude-plugin/plugin.json",
+        "plugins/codex/plugin.json",
+        "dist/flyer-carousel.md",
+        "dist/flyer-carousel-lite.md",
+        "skills/flyer-carousel/package.json",
+        "skills/flyer-carousel/package-lock.json",
+        {
+          "type": "json",
+          "path": "skills/flyer-carousel/package-lock.json",
+          "jsonpath": "$.packages[''].version"
+        },
+        "plugins/claude/skills/flyer-carousel/package.json",
+        "plugins/claude/skills/flyer-carousel/package-lock.json",
+        {
+          "type": "json",
+          "path": "plugins/claude/skills/flyer-carousel/package-lock.json",
+          "jsonpath": "$.packages[''].version"
+        },
+        "plugins/codex/skills/flyer-carousel/package.json",
+        "plugins/codex/skills/flyer-carousel/package-lock.json",
+        {
+          "type": "json",
+          "path": "plugins/codex/skills/flyer-carousel/package-lock.json",
+          "jsonpath": "$.packages[''].version"
+        }
+      ]
+    }
+  }
+}
