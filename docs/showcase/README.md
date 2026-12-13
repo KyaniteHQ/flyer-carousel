@@ -9,3 +9,5 @@
 | **Dawn** · A pale sun rises behind two hills. | [Offline storyboard](../../templates/storyboard.html) |
 
 The cover uses [Geist](../../examples/geist-LICENSE). To rebuild it, follow the [Chromium setup](../rendering.md) and run `node docs/showcase/preview.mjs` from the repository root after `npm ci --ignore-scripts`. The illustration and storyboard use system fonts, so their lettering can vary across machines.
+
+[`icon.png`](icon.png) is the Claude Code plugin icon. It was generated with OpenAI image generation, and the build copies it into the plugin.

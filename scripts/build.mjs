@@ -114,6 +114,11 @@ export function distribution() {
     "plugins/claude/.claude-plugin/plugin.json",
     json({ ...manifest, author: owner, license: pkg.license }),
   );
+  // Claude's plugin directory lists the plugin with this icon.
+  files.set(
+    "plugins/claude/.claude-plugin/icon.png",
+    readFileSync("docs/showcase/icon.png"),
+  );
   files.set(
     "plugins/codex/plugin.json",
     json({
@@ -184,7 +189,7 @@ export function distribution() {
 
 export function checkDistribution(files) {
   for (const [path, expected] of files)
-    if (read(path) !== expected)
+    if (!readFileSync(path).equals(Buffer.from(expected)))
       throw new Error("Regenerate with npm run build: " + path);
   for (const root of roots) {
     for (const entry of readdirSync(root, {

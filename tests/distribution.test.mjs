@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { unzipSync } from "fflate";
+import { PNG } from "pngjs";
 import { encode } from "gpt-tokenizer/encoding/o200k_base";
 import { distribution, checkDistribution } from "../scripts/build.mjs";
 import { releaseFiles } from "../scripts/release.mjs";
@@ -94,11 +95,20 @@ test("release archives contain only the generated package with intact checksums"
       .map((p) => p.slice(prefix.length));
     assert.deepEqual(Object.keys(contents).sort(), expected.sort());
     for (const name of expected)
-      assert.equal(
-        Buffer.from(contents[name]).toString(),
-        files.get(prefix + name),
+      assert.ok(
+        Buffer.from(files.get(prefix + name)).equals(contents[name]),
+        name,
       );
   }
+});
+
+test("the Claude plugin carries an icon the plugin directory accepts", () => {
+  const icon = files.get("plugins/claude/.claude-plugin/icon.png");
+  const { width, height } = PNG.sync.read(icon);
+  // The directory takes a square PNG of 512 to 2048 px a side, under 2 MB.
+  assert.equal(width, height);
+  assert.ok(width >= 512 && width <= 2048);
+  assert.ok(icon.length < 2 * 1024 * 1024);
 });
 
 test("packaged Markdown links resolve inside each package", () => {
