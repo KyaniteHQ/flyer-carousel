@@ -1,4 +1,4 @@
-01-conversation.png	KyaniteLabs. First conversation. We ask about your goals and the problems you want to solve. Two offset speech bubbles introduce a project. kyanitelabs.com
-02-plan.png	KyaniteLabs. Plan. We map the work to your existing stack and propose a timeline. An isometric blueprint maps the system. kyanitelabs.com
-03-build.png	KyaniteLabs. Build. We test each stage and share working versions for you to review. A screen and a processor lift above a circuit board. kyanitelabs.com
-04-launch.png	KyaniteLabs. Launch and support. We document deployments and offer ongoing maintenance. The screen, logic and hardware come together. kyanitelabs.com
+01-conversation.png	KyaniteLabs. First conversation. What if? Tell us what you want to change and who it would help. A cobalt paper plane hovers above its shadow. kyanitelabs.com
+02-plan.png	KyaniteLabs. Plan. Map it out. We check what fits your existing stack and propose a timeline. A compass rests on the plane’s blueprint. kyanitelabs.com
+03-build.png	KyaniteLabs. Build. First folds. You try working versions as we build, so we can adjust the design together. A metal clip holds the first folds in place. kyanitelabs.com
+04-launch.png	KyaniteLabs. Launch and support. Lift off. We document the deployment and can help maintain your product after launch. The blue plane climbs above the clouds. kyanitelabs.com

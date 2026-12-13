@@ -9,20 +9,20 @@
   <a href="docs/showcase/README.md">Cover art</a>
 </p>
 
-## From brief to carousel
+## Two briefs, two carousels
 
-> Show a prospective client how KyaniteLabs takes a project from the first conversation to launch. Make four portrait slides using the [studio website](https://kyanitelabs.com/) for facts. Give each slide a heading and one sentence. Show me the storyboard first.
+| KyaniteLabs · From idea to launch | İzmir Çayı · Tea on the waterfront |
+| --- | --- |
+| [![Four stages of a project told through a cobalt paper airplane, from a drawing to flight](examples/contact-sheet.png)](examples/carousel.pdf) | [![Four Turkish tea posters showing sunset on the bay, the ferry, a fresh pour and two friends sharing tea](examples/tea/contact-sheet.png)](examples/tea/carousel.pdf) |
+| [Open PDF](examples/carousel.pdf) · [Slide text](examples/alt-text.txt) | [Open PDF](examples/tea/carousel.pdf) · [Slide text](examples/tea/alt-text.txt) |
 
-<p align="center">
-  <a href="examples/01-conversation.png"><img src="examples/01-conversation.png" width="23%" alt="First conversation — two speech bubbles"></a>
-  <a href="examples/02-plan.png"><img src="examples/02-plan.png" width="23%" alt="Plan — a chip on a drawing grid"></a>
-  <a href="examples/03-build.png"><img src="examples/03-build.png" width="23%" alt="Build — layers of a device"></a>
-  <a href="examples/04-launch.png"><img src="examples/04-launch.png" width="23%" alt="Launch and support — the assembled product"></a>
-</p>
+[Download individual slides and edit the examples](examples/README.md) · [See the standalone flyer](examples/01-studio.png)
 
-[Open the PDF](examples/carousel.pdf) · [Read the slide text](examples/alt-text.txt) · [Get the editable artwork](examples/README.md) · [See the single flyer](examples/01-studio.png)
+Try the first brief with your own studio.
 
-Want a revision? Try “On slide three, make the hardware larger. Keep the copy and every other slide exactly as they are.”
+> Show a prospective client how we take a project from the first conversation to launch. Use a blue paper airplane to connect four portrait slides. Give each slide a headline and one sentence. Show me the storyboard first.
+
+For a revision, try “Zoom in on the fold on slide three. Keep the copy and every other slide exactly as they are.”
 
 ## Use in chat
 

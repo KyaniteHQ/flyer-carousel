@@ -1,27 +1,33 @@
+import { carousel } from "../examples/carousels.mjs";
 import { studio } from "../examples/studio.mjs";
-import { mkdirSync, mkdtempSync, writeFileSync, copyFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+  copyFileSync,
+} from "node:fs";
 import { execFileSync } from "node:child_process";
 mkdirSync(".work", { recursive: true });
 const dir = mkdtempSync(".work/studio-");
-for (const flyer of [false, true]) {
-  const path = dir + "/" + (flyer ? "flyer" : "slides");
-  writeFileSync(path + ".html", studio(flyer));
+for (const [name, wide] of [
+  ["slides", false],
+  ["tea", false],
+  ["flyer", true],
+]) {
+  const path = dir + "/" + name;
+  writeFileSync(path + ".html", wide ? studio() : carousel(name === "tea"));
   execFileSync(
     process.execPath,
     ["skill/scripts/render.mjs", path + ".html", path],
     { stdio: "inherit" },
   );
-  for (const file of flyer
-    ? ["01-studio.png"]
-    : [
-        "01-conversation.png",
-        "02-plan.png",
-        "03-build.png",
-        "04-launch.png",
-        "carousel.pdf",
-        "alt-text.txt",
-        "contact-sheet.png",
-      ])
-    copyFileSync(path + "/" + file, "examples/" + file);
+  const { slides, files } = JSON.parse(readFileSync(path + "/manifest.json"));
+  // Only copy the flyer PNG so its PDF never replaces the carousel.
+  for (const file of wide ? slides.map((s) => s.file) : Object.keys(files))
+    copyFileSync(
+      path + "/" + file,
+      (name === "tea" ? "examples/tea/" : "examples/") + file,
+    );
 }
 console.log("Editable HTML and render evidence in " + dir);

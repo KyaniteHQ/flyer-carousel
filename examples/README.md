@@ -1,22 +1,24 @@
-# From a first call to a running system
+# Two four-slide carousels
 
-[Flyer, 1600 × 800](01-studio.png) · [Four-page PDF](carousel.pdf) · [Alt text](alt-text.txt)
+Each PNG is 1080 × 1350. Open a slide below to save it at full size.
 
-The flyer introduces the studio's work in one sentence. The carousel explains its process to someone considering a project. Each 1080 × 1350 slide has a stage name and one supporting sentence.
+| Slide | KyaniteLabs | İzmir Çayı |
+| --- | --- | --- |
+| 1 | [What if?](01-conversation.png) | [Bir çay?](tea/01-kordon.png) |
+| 2 | [Map it out.](02-plan.png) | [Son vapur](tea/02-vapur.png) |
+| 3 | [First folds.](03-build.png) | [Tam demi](tea/03-dem.png) |
+| 4 | [Lift off.](04-launch.png) | [İki olsun.](tea/04-sohbet.png) |
+| Full set | [PDF](carousel.pdf) · [Preview](contact-sheet.png) · [Alt text](alt-text.txt) | [PDF](tea/carousel.pdf) · [Preview](tea/contact-sheet.png) · [Alt text](tea/alt-text.txt) |
 
-| Stage | Illustration |
-| --- | --- |
-| [First conversation](01-conversation.png) | Two speech bubbles |
-| [Plan](02-plan.png) | A chip on a drawing grid |
-| [Build](03-build.png) | The interface and its hardware separated into layers |
-| [Launch and support](04-launch.png) | The same layers joined together |
+The [KyaniteLabs](https://kyanitelabs.com/) campaign follows a paper plane from the drawing board to open sky. It keeps the studio’s diamond, cobalt blue and Geist type. The [standalone flyer](01-studio.png) shows the studio’s software and hardware work.
 
-## Example brand profile
+İzmir Çayı is a fictional tea brand. The Turkish copy follows an evening on the Kordon. Warm inks, serif headlines and a ferry crossing the bay take their cues from vintage travel posters.
 
-For this campaign use the [KyaniteLabs](https://kyanitelabs.com/) service description and project stages. Keep the blue diamond, near-black field, bright type and compact domain sign-off. Use Geist for the message and Geist Mono for navigation. The illustrations and copy are original interpretations of the studio's work. The identity belongs to [KyaniteHQ](https://github.com/KyaniteHQ).
+## Make your own version
 
-## Rebuild
+1. Edit the headlines, captions, alt text and styles in [carousels.mjs](carousels.mjs). The separate flyer lives in [studio.mjs](studio.mjs).
+2. To change the pictures, replace the [flight](flight.png) or [tea](tea/izmir.png) artwork. Each sheet contains four equal landscape pictures in a two-by-two grid, read left to right, then top to bottom. Keep the 3:2 sheet ratio.
+3. From the repository root, run `npm ci --ignore-scripts`, set up [Chromium](../docs/rendering.md) and run `npm run examples`. This replaces the example exports and prints the location of the editable HTML and render manifests.
+4. If the third flight slide changes, run `node docs/showcase/preview.mjs` to refresh the README cover.
 
-Edit [studio.mjs](studio.mjs) to change the words, drawings or layout. From the repository root run `npm ci`, set up [Chromium](../docs/rendering.md), then run `npm run examples`. This replaces the published examples in your working copy and prints the directory containing self-contained editable HTML and manifests. Font rendering can vary by browser and platform.
-
-The artwork uses inline SVG and CSS. No generated photography or external assets are fetched during rendering. The locally embedded font files come from [Geist](https://github.com/vercel/geist-font) via Fontsource. See the SIL Open Font Licenses for [Geist](geist-LICENSE) and [Geist Mono](geist-mono-LICENSE).
+The two artwork sheets were generated with OpenAI image generation for these examples. Rendering works locally with the supplied files. The tea headlines use the browser’s serif font and may vary across platforms. See the font licenses for [Geist](geist-LICENSE) and [Geist Mono](geist-mono-LICENSE). The Kyanite identity belongs to [KyaniteHQ](https://github.com/KyaniteHQ).

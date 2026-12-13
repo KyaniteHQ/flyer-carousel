@@ -1,0 +1,4 @@
+01-kordon.png	İzmir Çayı. Ege kıyıları. Bir çay? Kordon’da güneş batıyor. Masada bir bardak daha yer var. Gün batımında Kordon’da bir bardak çay. Kordon • İzmir
+02-vapur.png	İzmir Çayı. Ege kıyıları. Son vapur. İskelede bir düdük sesi. Martılar çoktan yola çıktı. Martılar körfezi geçen vapura eşlik ediyor. Kordon • İzmir
+03-dem.png	İzmir Çayı. Ege kıyıları. Tam demi. Çaydanlıktan ince belli bardağa, akşamın en güzel rengi. İnce belli bardağa çay dökülüyor. Kordon • İzmir
+04-sohbet.png	İzmir Çayı. Ege kıyıları. İki olsun. Bir arkadaşını çağır. Çay tazelensin, sohbet uzasın. İki arkadaş deniz kenarında çay bardaklarını kaldırıyor. Kordon • İzmir
