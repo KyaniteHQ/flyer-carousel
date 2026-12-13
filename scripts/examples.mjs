@@ -8,26 +8,27 @@ import {
   copyFileSync,
 } from "node:fs";
 import { execFileSync } from "node:child_process";
+
+// Run from the repository root. Each render goes to a new folder under .work/ and replaces the tracked examples.
 mkdirSync(".work", { recursive: true });
 const dir = mkdtempSync(".work/studio-");
-for (const [name, wide] of [
-  ["slides", false],
-  ["tea", false],
-  ["flyer", true],
+const everything = ({ files }) => Object.keys(files);
+// The flyer render also writes carousel.pdf, contact-sheet.png and alt-text.txt.
+// Copying only its slide PNG leaves the four-slide carousel's files in place.
+const slidesOnly = ({ slides }) => slides.map((slide) => slide.file);
+for (const [name, html, target, pick] of [
+  ["slides", carousel("flight"), "examples/", everything],
+  ["tea", carousel("tea"), "examples/tea/", everything],
+  ["flyer", studio(), "examples/", slidesOnly],
 ]) {
   const path = dir + "/" + name;
-  writeFileSync(path + ".html", wide ? studio() : carousel(name === "tea"));
+  writeFileSync(path + ".html", html);
   execFileSync(
     process.execPath,
     ["skill/scripts/render.mjs", path + ".html", path],
     { stdio: "inherit" },
   );
-  const { slides, files } = JSON.parse(readFileSync(path + "/manifest.json"));
-  // Only copy the flyer PNG so its PDF never replaces the carousel.
-  for (const file of wide ? slides.map((s) => s.file) : Object.keys(files))
-    copyFileSync(
-      path + "/" + file,
-      (name === "tea" ? "examples/tea/" : "examples/") + file,
-    );
+  for (const file of pick(JSON.parse(readFileSync(path + "/manifest.json"))))
+    copyFileSync(path + "/" + file, target + file);
 }
 console.log("Editable HTML and render evidence in " + dir);
