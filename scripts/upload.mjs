@@ -47,7 +47,8 @@ export function syncAssets(expected, remote) {
   );
 }
 
-// The workflow runs this file from the generated release directory on Node 24.
+// The release workflow runs a copy of this file with release/ as the working directory, on Node 24.
+// import.meta.main needs Node 22.18 or 24.2.
 if (import.meta.main) {
   const { TAG: tag, GITHUB_REPOSITORY: repo } = process.env;
   const gh = (...args) =>

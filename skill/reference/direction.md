@@ -12,15 +12,15 @@ Write a short specification someone could draw from. For example, borrow the dia
 
 ## Explore
 
-With no established direction, develop three distinct pitches. Start with a real detail about how people use the subject. For a repair workshop, one cover might isolate the worn seam, another show the sequence of stitches, a third show the garment back in daily use. Each makes a different promise.
+Start each idea with a real detail about how people use the subject. For a repair workshop, one cover might isolate the worn seam, another show the sequence of stitches, a third show the garment back in daily use. Each makes a different promise.
 
-For each pitch state the idea, audience fit, visual system, cover and how the idea carries through. Compare at equal finish with the same facts and crop. Use local sketches or approved assets for inexpensive previews. Recommend the strongest fit and explain the trade-off. Respect the selected autonomy and checkpoints. If a competitor's name fits equally well, replace one generic feature with a recognizable detail of this subject.
+Give each idea a visual system. Compare ideas at equal finish with the same facts and crop. Use local sketches or approved assets for inexpensive previews. Recommend the strongest fit and explain the trade-off. If a competitor's name fits an idea equally well, replace one generic feature with a recognizable detail of this subject.
 
 ## Copy
 
 Choose the job of the piece. For persuasion connect benefit to evidence. For instruction show the result early and give each step an action. For comparison align units and put exceptions beside the values they qualify. For a showcase give the subject room. A practical flyer should answer the reader's key questions in one view.
 
-Return exact visible wording in reading order. Include captions when requested. Keep names, dates, units and qualifications consistent across channels. Flag suspected errors in locked copy separately. A call to action needs a real next step the reader can take.
+Return exact visible wording in reading order. Include captions when requested. Keep names, dates, units and qualifications consistent across channels. A call to action needs a real next step the reader can take.
 
 ## Storyboard
 

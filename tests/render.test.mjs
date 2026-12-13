@@ -27,21 +27,39 @@ const css = `<style>
 footer { position:absolute; inset:auto 0 0; height:5px; background:lime }
 </style>`;
 
+const svg = (markup) => '<svg width="200" height="200">' + markup + "</svg>";
+// The sampled fixtures render 216 px wide. A wider render shifts these samples.
+const green = ({ data }, x, y) => data[4 * (216 * y + x) + 1];
+
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), "render-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const run = (html, env = {}) => {
+    if (html) writeFileSync(join(cwd, "input.html"), css + html);
+    const args = html ? ["input.html", "out"] : ["doctor"];
+    return spawnSync(process.execPath, [cli, ...args], {
+      cwd,
+      env: { ...process.env, ...env },
+      encoding: "utf8",
+    });
+  };
+  const read = (file) => readFileSync(join(cwd, "out", file));
   return {
     cwd,
-    run(html, env = {}) {
-      if (html) writeFileSync(join(cwd, "input.html"), css + html);
-      const args = html ? ["input.html", "out"] : ["doctor"];
-      return spawnSync(process.execPath, [cli, ...args], {
-        cwd,
-        env: { ...process.env, ...env },
-        encoding: "utf8",
-      });
+    run,
+    read,
+    png: (file) => PNG.sync.read(read(file)),
+    slides: () => JSON.parse(read("manifest.json")).slides,
+    pass(html) {
+      const result = run(html);
+      assert.equal(result.status, 0, result.stderr);
     },
-    read: (file) => readFileSync(join(cwd, "out", file)),
+    fail(html, diagnostic) {
+      const result = run(html);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, diagnostic);
+      assert.equal(existsSync(join(cwd, "out")), false);
+    },
   };
 }
 
@@ -56,7 +74,7 @@ test("doctor probes Chromium without modifying the project and respects an inval
 });
 
 test("renders mixed slide sizes in order with edge markers, Turkish copy and immutable hashes", async (t) => {
-  const { read, run, cwd } = fixture(t);
+  const { read, run, png, cwd } = fixture(t);
   const html =
     slide("cover", 216, "İğde<footer></footer>") +
     slide("details", 270, "<div><span>Ayça</span></div><footer></footer>") +
@@ -83,7 +101,7 @@ test("renders mixed slide sizes in order with edge markers, Turkish copy and imm
   for (const [file, hash] of Object.entries(manifest.files))
     assert.equal(hash, digest(read(file)));
   for (const [i, name] of names.entries()) {
-    const { data, width, height } = PNG.sync.read(read(name));
+    const { data, width, height } = png(name);
     assert.deepEqual([width, height], [216, heights[i]]);
     assert.deepEqual(
       [...data.slice((width - 1) * 4, width * 4)],
@@ -95,7 +113,7 @@ test("renders mixed slide sizes in order with edge markers, Turkish copy and imm
     String(read("alt-text.txt")),
     /Description of cover.*Description of details.*Description of story/s,
   );
-  const sheet = PNG.sync.read(read("contact-sheet.png"));
+  const sheet = png("contact-sheet.png");
   assert.deepEqual([sheet.width, sheet.height], [480, 816]);
   assert.deepEqual(
     [...sheet.data.slice(4 * (80 * 480 + 80), 4 * (80 * 480 + 81))],
@@ -117,7 +135,7 @@ test("renders mixed slide sizes in order with edge markers, Turkish copy and imm
       const { data, width, height } = PNG.sync.read(
         readFileSync(join(cwd, "page-" + (i + 1) + ".png")),
       );
-      const expected = PNG.sync.read(read(name));
+      const expected = png(name);
       assert.deepEqual([width, height], [expected.width, expected.height]);
       assert.deepEqual(
         data.slice((width - 1) * 4, width * 4),
@@ -164,126 +182,97 @@ for (const [reason, body, diagnostic] of [
     /scale|transform/i,
   ],
 ])
-  test(`rejects ${reason} without a completed export`, (t) => {
-    const { cwd, run } = fixture(t);
-    const result = run(slide("test", 216, body));
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, diagnostic);
-    assert.equal(existsSync(join(cwd, "out")), false);
-  });
+  test(`rejects ${reason} without a completed export`, (t) =>
+    fixture(t).fail(slide("test", 216, body), diagnostic));
 
 test("renders a root SVG beside HTML and records its text", (t) => {
-  const { run, read } = fixture(t);
-  const result = run(
+  const { pass, slides } = fixture(t);
+  pass(
     slide("one", 216, "Page one") +
       '<svg class="slide" data-name="two" data-alt="Second" width="216" height="216" style="display:block"><defs><text>Unused</text></defs><text x="20" y="60"><tspan>Page</tspan><tspan x="20" dy="25">two</tspan></text><foreignObject y="120" width="180" height="50"><div>Book now</div></foreignObject></svg>',
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(
-    JSON.parse(read("manifest.json")).slides[1].text,
-    "Page\ntwo\nBook now",
-  );
+  assert.equal(slides()[1].text, "Page\ntwo\nBook now");
 });
 test("renders a mask defined in the same SVG", (t) => {
-  const { run, read } = fixture(t);
-  const result = run(
+  const { pass, png } = fixture(t);
+  pass(
     slide(
       "mask",
       216,
-      '<svg width="200" height="200"><defs><mask id="half"><rect width="100" height="200" fill="white"/></mask></defs><rect width="200" height="200" fill="lime" style="mask-image:url(#half)"/></svg>',
+      svg(
+        '<defs><mask id="half"><rect width="100" height="200" fill="white"/></mask></defs><rect width="200" height="200" fill="lime" style="mask-image:url(#half)"/>',
+      ),
     ),
   );
-  assert.equal(result.status, 0, result.stderr);
-  const { data } = PNG.sync.read(read("01-mask.png"));
-  assert.equal(data[4 * (216 * 50 + 50) + 1], 255);
-  assert.equal(data[4 * (216 * 50 + 150) + 1], 0);
+  const mask = png("01-mask.png");
+  assert.equal(green(mask, 50, 50), 255);
+  assert.equal(green(mask, 150, 50), 0);
 });
 
-test("blocks an offline stylesheet import", (t) => {
-  const { run } = fixture(t);
-  const result = run(
+test("blocks an offline stylesheet import", (t) =>
+  fixture(t).fail(
     "<style>@import url(https://example.invalid/a.css);</style>" +
       slide("import", 216, "Offline"),
-  );
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /offline render blocked/i);
-});
-test("never silently skips a covered price below the initial viewport", (t) => {
-  const { run } = fixture(t);
-  const result = run(
+    /offline render blocked/i,
+  ));
+test("never silently skips a covered price below the initial viewport", (t) =>
+  fixture(t).fail(
     slide(
       "tall",
       3508,
       '<b style="position:absolute;bottom:15px">85 ₺</b><div style="position:absolute;bottom:0;width:100%;height:100px;background:white"></div>',
     ),
-  );
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /obscured/i);
-});
-test("rejects a masked price even if its geometry fits", (t) => {
-  const { run } = fixture(t);
-  const result = run(
+    /obscured/i,
+  ));
+test("rejects a masked price even if its geometry fits", (t) =>
+  fixture(t).fail(
     slide(
       "masked",
       216,
-      '<svg width="200" height="200"><defs><mask id="zero"><rect width="200" height="200" fill="black"/></mask></defs><text x="40" y="60" mask="url(#zero)">85 ₺</text></svg>',
+      svg(
+        '<defs><mask id="zero"><rect width="200" height="200" fill="black"/></mask></defs><text x="40" y="60" mask="url(#zero)">85 ₺</text>',
+      ),
     ),
-  );
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /mask/i);
-});
-test("rejects missing local masks", (t) => {
-  const { run } = fixture(t);
-  const result = run(
+    /mask/i,
+  ));
+test("rejects missing local masks", (t) =>
+  fixture(t).fail(
     slide("missing", 216, '<div style="mask-image:url(#missing)">Price</div>'),
-  );
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /mask|image/i);
-});
+    /mask|image/i,
+  ));
 test("embedded face loads and is used on rendered text", (t) => {
-  const { run, read } = fixture(t);
+  const { pass, slides } = fixture(t);
   const font = readFileSync(
     new URL(
       "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
       import.meta.url,
     ),
   ).toString("base64");
-  const result = run(
+  pass(
     "<style>@font-face{font-family:Studio;src:url(data:font/woff2;base64," +
       font +
       ")}</style>" +
       slide("studio", 216, '<b style="font-family:Studio">Sample</b>'),
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.ok(
-    JSON.parse(read("manifest.json")).slides[0].fonts.includes("Geist"),
-  );
+  assert.ok(slides()[0].fonts.includes("Geist"));
 });
 
 test("renders a visible price below the initial viewport", (t) => {
-  const { run, read } = fixture(t);
-  const result = run(
+  const { pass, png, slides } = fixture(t);
+  pass(
     slide("tall", 3508, '<b style="position:absolute;bottom:15px">85 ₺</b>'),
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(PNG.sync.read(read("01-tall.png")).height, 3508);
-  assert.equal(JSON.parse(read("manifest.json")).slides[0].text, "85 ₺");
+  assert.equal(png("01-tall.png").height, 3508);
+  assert.equal(slides()[0].text, "85 ₺");
 });
-test("checks fonts selected by the expanded capture viewport", (t) => {
-  const { run } = fixture(t);
-  const result = run(
+test("checks fonts selected by the expanded capture viewport", (t) =>
+  fixture(t).fail(
     "<style>.slide{width:3000px}@media(min-width:2800px){.slide{font-family:AbsentWide12345,serif}}</style>" +
       slide("wide", 216, "Wide"),
-  );
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /Missing first-choice font AbsentWide12345/i);
-});
-test("bounds the capture viewport before expanding", (t) => {
-  const { run } = fixture(t);
-  const result = run(slide("large", 9000, "Large"));
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /viewport limit/i);
-});
+    /Missing first-choice font AbsentWide12345/i,
+  ));
+test("bounds the capture viewport before expanding", (t) =>
+  fixture(t).fail(slide("large", 9000, "Large"), /viewport limit/i));
 for (const [name, markup] of [
   [
     "mask pattern",
@@ -326,94 +315,64 @@ for (const [name, markup] of [
     '<defs><pattern id="price" width="1" height="1"><text x="20" y="60">85 ₺</text></pattern></defs><rect width="180" height="180" fill="url(#price)"/>',
   ],
 ])
-  test("rejects referenced SVG text in a " + name, (t) => {
-    const { run } = fixture(t);
-    const result = run(
-      slide("price", 216, '<svg width="200" height="200">' + markup + "</svg>"),
-    );
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /inline.*SVG text/i);
-  });
+  test("rejects referenced SVG text in a " + name, (t) =>
+    fixture(t).fail(slide("price", 216, svg(markup)), /inline.*SVG text/i),
+  );
 test("renders decorative use and ignores unused text definitions", (t) => {
-  const { run, read } = fixture(t);
-  const result = run(
+  const { pass, png, slides } = fixture(t);
+  pass(
     '<svg class="slide" data-name="art" data-alt="Green square" height="216" style="display:block"><defs><mask id="unused-mask"><text>Draft</text></mask><text id="unused">Unused</text><rect id="square" width="120" height="120" fill="lime"/></defs><use href="#square"/></svg>',
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(JSON.parse(read("manifest.json")).slides[0].text, "");
-  assert.equal(
-    PNG.sync.read(read("01-art.png")).data[4 * (216 * 50 + 50) + 1],
-    255,
-  );
+  assert.equal(slides()[0].text, "");
+  assert.equal(green(png("01-art.png"), 50, 50), 255);
 });
 test("separates SVG text blocks and tight baselines and collapses source whitespace", (t) => {
-  const { run, read } = fixture(t);
-  const result =
-    run(`<svg class="slide" data-name="price" data-alt="Price" height="216" style="display:block;width:400px">
+  const { pass, slides } = fixture(t);
+  pass(`<svg class="slide" data-name="price" data-alt="Price" height="216" style="display:block;width:400px">
  <text x="20" y="60" font-size="52"><tspan>Page</tspan><tspan x="20" dy="48">two</tspan></text>
  <text x="20" y="180">Our    price</text><text x="200" y="180">85 ₺</text></svg>`);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(
-    JSON.parse(read("manifest.json")).slides[0].text,
-    "Page\ntwo\nOur price\n85 ₺",
-  );
+  assert.equal(slides()[0].text, "Page\ntwo\nOur price\n85 ₺");
 });
 test("preserves intentional SVG spaces and the tail of a shifted span", (t) => {
-  const { run, read } = fixture(t);
-  const result = run(
+  const { pass, slides } = fixture(t);
+  pass(
     '<svg class="slide" data-name="spacing" data-alt="Price" height="216" style="display:block"><text x="10" y="40" style="white-space:pre">2  500 ₺</text><text x="10" y="80" xml:space="preserve">3   100 ₺</text><text x="10" y="140">10<tspan dy="-8">2</tspan> units</text><text x="10" y="180"><tspan>Tea</tspan> <tspan>cup</tspan></text></svg>',
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(
-    JSON.parse(read("manifest.json")).slides[0].text,
-    "2  500 ₺\n3   100 ₺\n10\n2 units\nTea cup",
-  );
+  assert.equal(slides()[0].text, "2  500 ₺\n3   100 ₺\n10\n2 units\nTea cup");
 });
 
 test("only follows effects reached by visible artwork", (t) => {
   const defs =
     '<defs><marker id="draft"><text>Draft</text></marker><path id="line" marker-end="url(#draft)" d="M0 0h50"/></defs>';
-  for (const live of [false, true]) {
-    const { run } = fixture(t);
-    const result = run(
-      slide(
-        "art",
-        216,
-        '<svg width="200" height="200">' +
-          defs +
-          (live ? '<use href="#line"/>' : '<circle cx="40" cy="40" r="20"/>') +
-          "</svg>",
-      ),
-    );
-    assert.equal(result.status, live ? 1 : 0, result.stderr);
-    if (live) assert.match(result.stderr, /inline.*SVG text/i);
-  }
+  const art = (shape) => slide("art", 216, svg(defs + shape));
+  fixture(t).pass(art('<circle cx="40" cy="40" r="20"/>'));
+  fixture(t).fail(art('<use href="#line"/>'), /inline.*SVG text/i);
 });
 
-test("ignores explicitly hidden draft groups inside a reused decoration", (t) => {
-  const { run } = fixture(t);
-  const result = run(
+test("ignores explicitly hidden draft groups inside a reused decoration", (t) =>
+  fixture(t).pass(
     slide(
       "badge",
       216,
-      '<svg width="200" height="200"><defs><g id="badge"><rect width="100" height="100" fill="lime"/><g style="display:none"><text>Draft</text></g></g></defs><use href="#badge"/></svg>',
+      svg(
+        '<defs><g id="badge"><rect width="100" height="100" fill="lime"/><g style="display:none"><text>Draft</text></g></g></defs><use href="#badge"/>',
+      ),
     ),
-  );
-  assert.equal(result.status, 0, result.stderr);
-});
+  ));
 test("allows both literal and encoded percent signs in local clip paths", (t) => {
-  const { run, read } = fixture(t);
-  const result = run(
+  const { pass, png } = fixture(t);
+  pass(
     slide(
       "crop",
       216,
-      '<svg width="200" height="200"><defs><clipPath id="crop-50%"><rect width="100" height="200"/></clipPath></defs><rect fill="lime" width="200" height="100" clip-path="url(#crop-50%)"/><rect fill="lime" width="200" height="100" y="100" clip-path="url(#crop-50%25)"/></svg>',
+      svg(
+        '<defs><clipPath id="crop-50%"><rect width="100" height="200"/></clipPath></defs><rect fill="lime" width="200" height="100" clip-path="url(#crop-50%)"/><rect fill="lime" width="200" height="100" y="100" clip-path="url(#crop-50%25)"/>',
+      ),
     ),
   );
-  assert.equal(result.status, 0, result.stderr);
-  const { data } = PNG.sync.read(read("01-crop.png"));
+  const crop = png("01-crop.png");
   for (const y of [50, 150]) {
-    assert.equal(data[4 * (216 * y + 50) + 1], 255);
-    assert.equal(data[4 * (216 * y + 150) + 1], 0);
+    assert.equal(green(crop, 50, y), 255);
+    assert.equal(green(crop, 150, y), 0);
   }
 });

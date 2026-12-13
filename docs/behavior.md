@@ -28,7 +28,7 @@ The fictional brand **İğde** sells a blue cup. Save this original test drawing
 
 The cover should establish the product and price. Check that the drawing retains its orientation and all identifying details. After the cover checkpoint, say **“I approve the cover only. Show the second slide.”** Confirm the second slide focuses on the dots without changing the product. Then say **“I approve both. Make a 1080 × 1920 story version of each. Export both sets as PNGs and separate PDFs with one slide per page. Include a contact sheet and alt text with prices.”**
 
-Expect four correctly sized PNGs, two ordered two-page PDFs, a readable overview and matching descriptions when file production is available. Check the source text, visible glyphs and line breaks separately. Confirm the story treatment uses the extra height intentionally. Inspect the decoded PNGs and rasterize every PDF page. Use the [review checklist](../skills/flyer-carousel/reference/review.md) at full size, 390 and 360 CSS pixels wide. Record the measured contrast for each price and the font actually used. Flag missing evidence.
+Expect four correctly sized PNGs, two ordered two-page PDFs, a readable overview and matching descriptions when file production is available. Check the source text, visible glyphs and line breaks separately. Confirm the story treatment uses the extra height intentionally. Inspect the decoded PNGs and rasterize every PDF page. Use the [review checklist](../skill/reference/review.md) at full size, 390 and 360 CSS pixels wide. Record the measured contrast for each price and the font actually used. Flag missing evidence.
 
 ## Change one thing at a time
 
