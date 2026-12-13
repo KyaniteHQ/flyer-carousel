@@ -3,7 +3,7 @@ export async function inspectDocument() {
   const all = [...document.querySelectorAll("*")];
   if (
     document.querySelector(
-      "script, iframe, object, embed, link, base, meta[http-equiv], video, audio, canvas, animate, animateTransform, animateMotion, set, img[loading=lazy]",
+      "script, iframe, object, embed, link, base, meta[http-equiv], video, audio, canvas, animate, animateTransform, animateMotion, discard, mpath, set, img[loading=lazy]",
     ) ||
     all.some((el) => el.getAttributeNames().some((key) => key.startsWith("on")))
   )
@@ -19,7 +19,7 @@ export async function inspectDocument() {
     const alt = el.dataset.alt?.trim();
     if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || names.has(name))
       throw Error("Each slide needs a unique lowercase data-name slug");
-    if (!alt || /[\r\n]/.test(alt))
+    if (!alt || /[\r\n\t]/.test(alt))
       throw Error(name + " needs one line of descriptive data-alt");
     names.add(name);
     return { name, alt };
@@ -72,13 +72,14 @@ export async function inspectDocument() {
   for (const el of all) {
     if (
       !el.closest(".slide") ||
+      el.closest("style, title, desc, defs, mask, clipPath, symbol, pattern") ||
       ![...el.childNodes].some(
         (node) => node.nodeType === 3 && node.data.trim(),
       )
     )
       continue;
     const family = getComputedStyle(el)
-      .fontFamily.split(",")[0]
+      .fontFamily.match(/^(?:"[^"]*"|[^,]+)/)[0]
       .trim()
       .replaceAll('"', "");
     if (
@@ -146,7 +147,11 @@ export function inspectSlide(slide) {
   while (walker.nextNode()) {
     const text = walker.currentNode;
     const el = text.parentElement;
-    if (!text.data.trim() || el.closest("style, title, desc, defs")) continue;
+    if (
+      !text.data.trim() ||
+      el.closest("style, title, desc, defs, mask, clipPath, symbol, pattern")
+    )
+      continue;
     range.selectNodeContents(text);
     const lines = [...range.getClientRects()].filter(
       (r) => r.width && r.height,
@@ -169,6 +174,14 @@ export function inspectSlide(slide) {
     for (const r of lines) {
       for (let parent = el; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
+        if (
+          style.maskImage !== "none" ||
+          style.clipPath !== "none" ||
+          (style.maskBorderSource && style.maskBorderSource !== "none")
+        )
+          fail(
+            "has text under a mask or clip path. Move the text outside the effect.",
+          );
         const rect = parent.getBoundingClientRect();
         if (
           ((parent === slide || style.overflowX !== "visible") &&

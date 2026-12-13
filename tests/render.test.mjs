@@ -220,3 +220,42 @@ test("never silently skips a covered price below the initial viewport", (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /obscured|outside/i);
 });
+test("rejects a masked price even if its geometry fits", (t) => {
+  const { run } = fixture(t);
+  const result = run(
+    slide(
+      "masked",
+      216,
+      '<svg width="200" height="200"><defs><mask id="zero"><rect width="200" height="200" fill="black"/></mask></defs><text x="40" y="60" mask="url(#zero)">85 ₺</text></svg>',
+    ),
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /mask/i);
+});
+test("rejects missing local masks", (t) => {
+  const { run } = fixture(t);
+  const result = run(
+    slide("missing", 216, '<div style="mask-image:url(#missing)">Price</div>'),
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /mask|image/i);
+});
+test("embedded face loads and is used on rendered text", (t) => {
+  const { run, read } = fixture(t);
+  const font = readFileSync(
+    new URL(
+      "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+      import.meta.url,
+    ),
+  ).toString("base64");
+  const result = run(
+    "<style>@font-face{font-family:Studio;src:url(data:font/woff2;base64," +
+      font +
+      ")}</style>" +
+      slide("studio", 216, '<b style="font-family:Studio">Sample</b>'),
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(
+    JSON.parse(read("manifest.json")).slides[0].fonts.includes("Geist"),
+  );
+});

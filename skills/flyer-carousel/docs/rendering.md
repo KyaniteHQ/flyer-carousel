@@ -45,9 +45,13 @@ The parent directory must exist. Choose a new output directory each time. The re
 - `contact-sheet.png` shows the sequence in reading order. `alt-text.txt` pairs each filename with its description, separated by a tab.
 - `manifest.json` records SHA-256 of the original HTML bytes, runtime versions, slide metadata, extracted text, actual font families and SHA-256 of each output except the manifest. Moving identical bytes preserves hashes. Changing a file invalidates its hash. Changing the source requires a new render and review. Keep this record private. Its text may include client material.
 
+A slide can also be a root SVG with numeric dimensions. Set it to display as a block and align it to whole pixels. Define decorative masks in the same document. Keep text outside masks and clip paths so hidden words cannot pass a geometry check. Extracted SVG text follows source order and approximates line breaks. Compare it with the actual image.
+
 ## What still needs review
 
 The renderer checks image decoding, declared font loading, first-choice family availability, slide geometry, common clipping and text-center obstructions. It reads back PNG dimensions and PDF page sizes. These checks can flag intentional overlaps or miss partial occlusion, unsupported glyphs, fallback within a family, transparency and complex CSS. Inspect the artwork when a check flags a problem.
+
+Check font coverage for the entire language and currency in use. The Latin subset in the studio example does not cover every Turkish glyph. Compare the manifest’s actual families with the intended typefaces and inspect fallback characters.
 
 Review the actual PNGs and rasterized PDF pages at full size and at 390 and 360 CSS pixels wide. Compare exact copy, order, counts, crops, glyphs, contrast, edge markers, safe areas and intended destination dimensions against the brief. Check alt text separately. Mark uncertain measurements as pending. A successful render grants no approval.
 
