@@ -37,46 +37,43 @@ export async function inspectDocument() {
     );
     if (!target || visited.has(target)) return;
     visited.add(target);
+    inspectPaint(target, true, true);
+  }
+  function inspectPaint(el, instance, root = false) {
+    if (!root && el.matches("defs,mask,clipPath,symbol,pattern,marker,filter"))
+      return;
+    const style = getComputedStyle(el);
+    if (!root && style.display === "none") return;
     if (
-      (target.matches("text,tspan,textPath,foreignObject") &&
-        target.textContent.trim()) ||
-      [...target.querySelectorAll("text,tspan,textPath,foreignObject")].some(
-        (node) => node.textContent.trim(),
-      )
+      instance &&
+      el.matches("text,tspan,textPath,foreignObject") &&
+      el.textContent.trim()
     )
       throw Error(
         "Inline the SVG text on the slide so its font, visibility and copy can be checked.",
       );
-    for (const node of [
-      target,
-      ...target.querySelectorAll("use,pattern,feImage"),
-    ])
-      if (
-        node.matches("use,pattern") ||
-        (node.matches("feImage") && node.href.baseVal.startsWith("#"))
-      )
-        checkReference(node.href.baseVal);
-  }
-  for (const el of all) {
-    if (!(el instanceof SVGElement) || !el.closest(".slide")) continue;
     if (
-      el.matches("use") &&
-      !el.closest("defs, mask, clipPath, symbol, pattern")
+      el instanceof SVGElement &&
+      (el.matches("use,pattern") ||
+        (el.matches("feImage") && el.href.baseVal.startsWith("#")))
     )
       checkReference(el.href.baseVal);
-    const style = getComputedStyle(el);
-    for (const paint of [
-      style.fill,
-      style.stroke,
-      style.markerStart,
-      style.markerMid,
-      style.markerEnd,
-      style.filter,
-    ]) {
+    const paints = [style.filter];
+    if (el instanceof SVGElement)
+      paints.push(
+        style.fill,
+        style.stroke,
+        style.markerStart,
+        style.markerMid,
+        style.markerEnd,
+      );
+    for (const paint of paints) {
       for (const [, href] of paint.matchAll(/url\("([^"]+)"\)/g))
         checkReference(href);
     }
+    for (const child of el.children) inspectPaint(child, instance);
   }
+  for (const slide of slides) inspectPaint(slide, false, true);
   const images = new Set(
     [...document.images].map((img) => img.currentSrc || img.src),
   );

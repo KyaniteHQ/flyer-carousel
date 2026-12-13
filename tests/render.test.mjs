@@ -357,3 +357,23 @@ test("preserves intentional SVG spaces and the tail of a shifted span", (t) => {
     "2  500 ₺\n3   100 ₺\n10\n2 units\nTea cup",
   );
 });
+
+test("only follows effects reached by visible artwork", (t) => {
+  const defs =
+    '<defs><marker id="draft"><text>Draft</text></marker><path id="line" marker-end="url(#draft)" d="M0 0h50"/></defs>';
+  for (const live of [false, true]) {
+    const { run } = fixture(t);
+    const result = run(
+      slide(
+        "art",
+        216,
+        '<svg width="200" height="200">' +
+          defs +
+          (live ? '<use href="#line"/>' : '<circle cx="40" cy="40" r="20"/>') +
+          "</svg>",
+      ),
+    );
+    assert.equal(result.status, live ? 1 : 0, result.stderr);
+    if (live) assert.match(result.stderr, /inline.*SVG text/i);
+  }
+});
