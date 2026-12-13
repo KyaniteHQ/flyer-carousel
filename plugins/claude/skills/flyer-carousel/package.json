@@ -1,0 +1,16 @@
+{
+  "name": "flyer-carousel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.65.2",
+    "pngjs": "7.0.0"
+  }
+}

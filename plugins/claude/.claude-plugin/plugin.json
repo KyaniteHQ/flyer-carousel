@@ -1,0 +1,9 @@
+{
+  "name": "flyer-carousel",
+  "version": "0.1.0",
+  "description": "Design, review and export flyers and social carousels.",
+  "author": {
+    "name": "KyaniteHQ"
+  },
+  "license": "MIT"
+}

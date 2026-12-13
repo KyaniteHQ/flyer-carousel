@@ -1,0 +1,163 @@
+// Runs in Chromium through Playwright's evaluation context. Page scripts stay disabled.
+export async function inspectDocument() {
+  const all = [...document.querySelectorAll("*")];
+  if (
+    document.querySelector(
+      "script, iframe, object, embed, link, base, meta[http-equiv], video, audio, canvas, animate, animateTransform, set",
+    ) ||
+    all.some((el) => el.getAttributeNames().some((key) => key.startsWith("on")))
+  )
+    throw Error(
+      "Use static HTML without scripts, handlers, external styles or active content",
+    );
+  const slides = [...document.querySelectorAll(".slide")];
+  if (!slides.length || document.querySelector(".slide .slide"))
+    throw Error("Expected separate .slide elements");
+  const names = new Set();
+  const metadata = slides.map((el) => {
+    const name = el.dataset.name;
+    const alt = el.dataset.alt?.trim();
+    if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || names.has(name))
+      throw Error("Each slide needs a unique lowercase data-name slug");
+    if (!alt || /[\r\n]/.test(alt))
+      throw Error(name + " needs one line of descriptive data-alt");
+    names.add(name);
+    return { name, alt };
+  });
+  const images = new Set(
+    [...document.images].map((img) => img.currentSrc || img.src),
+  );
+  for (const image of document.querySelectorAll("svg image"))
+    images.add(image.href.baseVal);
+  for (const el of all) {
+    for (const pseudo of [null, "::before", "::after"]) {
+      const style = getComputedStyle(el, pseudo);
+      if (pseudo && style.content === "none") continue;
+      for (const field of [
+        style.backgroundImage,
+        style.maskImage,
+        style.borderImageSource,
+        style.listStyleImage,
+        style.content,
+      ]) {
+        for (const [, url] of field.matchAll(/url\("([^"]*)"\)/g))
+          images.add(url);
+      }
+    }
+  }
+  for (const src of images) {
+    if (!/^data:image\//i.test(src))
+      throw Error("Offline images require embedded data:image URLs");
+    const image = new Image();
+    image.src = src;
+    try {
+      await image.decode();
+    } catch {
+      throw Error("Cannot decode embedded image");
+    }
+  }
+  try {
+    await Promise.all([...document.fonts].map((face) => face.load()));
+  } catch {
+    throw Error("Cannot load a declared font");
+  }
+  await document.fonts.ready;
+  const available = new Set(
+    [...document.fonts].map((face) =>
+      face.family.replaceAll('"', "").toLowerCase(),
+    ),
+  );
+  for (const el of all) {
+    if (
+      !el.closest(".slide") ||
+      ![...el.childNodes].some(
+        (node) => node.nodeType === 3 && node.data.trim(),
+      )
+    )
+      continue;
+    const family = getComputedStyle(el)
+      .fontFamily.split(",")[0]
+      .trim()
+      .replaceAll('"', "");
+    if (
+      /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|math|emoji|fangsong)$/i.test(
+        family,
+      ) ||
+      available.has(family.toLowerCase())
+    )
+      continue;
+    try {
+      await new FontFace(
+        "Probe",
+        "local(" + JSON.stringify(family) + ")",
+      ).load();
+    } catch {
+      throw Error(
+        "Missing first-choice font " +
+          family +
+          ". Embed a font or use an available family.",
+      );
+    }
+    available.add(family.toLowerCase());
+  }
+  return metadata;
+}
+
+export function inspectSlide(slide) {
+  const box = slide.getBoundingClientRect();
+  const { width, height } = box;
+  const fail = (reason) => {
+    throw Error(slide.dataset.name + " " + reason);
+  };
+  if (
+    ![width, height].every((v) => Number.isInteger(v) && v > 0) ||
+    width !== slide.offsetWidth ||
+    height !== slide.offsetHeight ||
+    getComputedStyle(slide).transform !== "none"
+  )
+    fail("requires integer dimensions and no scaling or transform");
+  if (!Number.isInteger(box.left) || !Number.isInteger(box.top))
+    fail("requires whole-pixel alignment");
+  if (
+    !slide.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  )
+    fail("is hidden");
+  const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const text = walker.currentNode;
+    const el = text.parentElement;
+    if (!text.data.trim() || el.closest("style, title, desc, defs")) continue;
+    range.selectNodeContents(text);
+    const lines = [...range.getClientRects()].filter(
+      (r) => r.width && r.height,
+    );
+    if (
+      !lines.length ||
+      !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    )
+      fail("contains hidden text");
+    for (const r of lines) {
+      for (let parent = el; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        const rect = parent.getBoundingClientRect();
+        if (
+          ((parent === slide || style.overflowX !== "visible") &&
+            (r.left < rect.left - 1 || r.right > rect.right + 1)) ||
+          ((parent === slide || style.overflowY !== "visible") &&
+            (r.top < rect.top - 1 || r.bottom > rect.bottom + 1))
+        )
+          fail("has clipped or overflowing text");
+        if (parent === slide) break;
+      }
+      const x = r.left + r.width / 2,
+        y = r.top + r.height / 2;
+      if (x >= 0 && x < innerWidth && y >= 0 && y < innerHeight) {
+        const hit = document.elementFromPoint(x, y);
+        if (hit && hit !== el && !hit.contains(el))
+          fail("has potentially obscured text");
+      }
+    }
+  }
+  return { width, height, text: slide.innerText.trim() };
+}
