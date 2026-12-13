@@ -5,14 +5,14 @@ Each PNG is 1080 × 1350. Open a slide below to save it at full size.
 | Slide | KyaniteLabs | İzmir Çayı |
 | --- | --- | --- |
 | 1 | [What if?](01-conversation.png) | [Bir çay?](tea/01-kordon.png) |
-| 2 | [Map it out.](02-plan.png) | [Son vapur](tea/02-vapur.png) |
-| 3 | [First folds.](03-build.png) | [Tam demi](tea/03-dem.png) |
-| 4 | [Lift off.](04-launch.png) | [İki olsun.](tea/04-sohbet.png) |
+| 2 | [Map it out.](02-plan.png) | [Yoldayım.](tea/02-vapur.png) |
+| 3 | [First folds.](03-build.png) | [Demli mi?](tea/03-dem.png) |
+| 4 | [Lift off.](04-launch.png) | [Kalsana.](tea/04-sohbet.png) |
 | Full set | [PDF](carousel.pdf) · [Preview](contact-sheet.png) · [Alt text](alt-text.txt) | [PDF](tea/carousel.pdf) · [Preview](tea/contact-sheet.png) · [Alt text](tea/alt-text.txt) |
 
 The [KyaniteLabs](https://kyanitelabs.com/) campaign follows a paper plane from the drawing board to open sky. It keeps the studio’s diamond, cobalt blue and Geist type. The [standalone flyer](01-studio.png) shows the studio’s software and hardware work.
 
-İzmir Çayı is a fictional tea brand. The Turkish copy follows an evening on the Kordon. Warm inks, serif headlines and a ferry crossing the bay take their cues from vintage travel posters.
+İzmir Çayı is a fictional tea brand. Two friends make plans for tea on the Kordon. Their conversation runs through all four slides in Turkish. Warm inks, serif headlines and a ferry crossing the bay take their cues from vintage travel posters.
 
 ## Make your own version
 
