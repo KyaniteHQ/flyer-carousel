@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flyer Carousel"
+  short_description: "Design and review flyers and social carousels"
+  default_prompt: "Use $flyer-carousel to turn my brief into a storyboard for review."

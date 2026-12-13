@@ -1,0 +1,16 @@
+{
+  "name": "kyanitehq",
+  "owner": {
+    "name": "KyaniteHQ"
+  },
+  "metadata": {
+    "description": "Design, review and export flyers and social carousels."
+  },
+  "plugins": [
+    {
+      "name": "flyer-carousel",
+      "source": "./plugins/claude",
+      "description": "Design, review and export flyers and social carousels."
+    }
+  ]
+}

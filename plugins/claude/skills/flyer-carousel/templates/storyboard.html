@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Light studies · Storyboard</title>
+<style>
+body{margin:0;background:#f4f2ec;color:#22251e;font:16px/1.5 system-ui}
+header,main{max-width:960px;margin:auto;padding:20px}
+header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:normal 2rem Georgia,serif;margin:0 auto 0 0}
+p{width:100%;margin:0;color:#50534d}
+main{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+article{min-width:0}
+svg,img{display:block;width:100%;height:auto}
+section{overflow:auto}
+section.zoom>*{width:auto;max-width:none}
+section.zoom svg{width:var(--size,1080px)}
+section:has(img) svg{display:none}
+nav{margin-top:12px}
+button,a{font:inherit;color:inherit;background:none;border:1px solid #888;border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover,a{background:#22251e;color:white}
+output{display:block;margin-top:6px}
+input{max-width:100%}
+@page{size:1080px 1350px;margin:0}
+@media print{
+ header,nav,output,img,noscript{display:none}
+ main,section{display:block;max-width:none;padding:0;overflow:visible}
+ article+article{break-before:page}
+ article svg{display:block!important;width:100%!important}
+}
+</style>
+</head>
+<body>
+<header><h1>Light studies</h1>
+<p>Drop a photo on a slide or choose a file below. Images stay on this device. If downloads are blocked, open this file in a browser and print to PDF.</p>
+<noscript>View and print the artwork here. Enable JavaScript for local photos and PNG previews.</noscript>
+</header>
+<main>
+<article><section>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Dawn. A pale sun rises behind rust-colored hills." fill="#361f2b" font-family="serif">
+<rect width="1080" height="1350" fill="#ffdba3"/>
+<path fill="#ff865c" d="M0 168H1080V970H0Z"/>
+<circle fill="#ffefad" cx="665" cy="561" r="265"/>
+<path fill="#c54632" d="M0 536Q315 523 529 708T1080 664V970H0Z"/>
+<path d="M0 956Q345 707 542 790T1080 532V970H0Z"/>
+<image data-slot="Dawn" y="168" width="1080" height="802" preserveAspectRatio="xMidYMid slice"/>
+<text x="65" y="105" font-family="sans-serif" font-size="52">LIGHT STUDIES<tspan x="932">01</tspan></text>
+<text x="52" y="1252" font-size="316" letter-spacing="-14">Dawn</text>
+</svg>
+</section></article>
+<article><section>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Dusk. A red sun sinks into a dark blue sea." fill="#fce4c1" font-family="serif">
+<rect width="1080" height="1350" fill="#182447"/>
+<path fill="#838fcf" d="M0 168H1080V970H0Z"/>
+<circle fill="#ff6a48" cx="388" cy="655" r="265"/>
+<path fill="#334688" d="M0 660H1080V970H0Z"/>
+<path fill="#ff976b" d="M172 671H612L239 704H550L274 744H510L203 785H615L255 761H358L205 728H456Z"/>
+<image data-slot="Dusk" y="168" width="1080" height="802" preserveAspectRatio="xMidYMid slice"/>
+<text x="65" y="105" font-family="sans-serif" font-size="52">LIGHT STUDIES<tspan x="932">02</tspan></text>
+<text x="52" y="1252" font-size="316" letter-spacing="-14">Dusk</text>
+</svg>
+</section></article>
+</main>
+<script>
+for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault())
+const header=document.querySelector('header')
+function button(parent,label,fn){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=fn
+ parent.append(b)
+ return b
+}
+button(header,'Print / PDF',()=>print())
+const save=button(header,'Save HTML',()=>{
+ const slots=[...document.querySelectorAll('image[href]')].map(el=>el.dataset.slot)
+ if(!confirm('This file includes all artwork and full photos, even outside the crop. Keep it private. Photos included — '+(slots.join(', ')||'none')))return
+ try{
+  const copy=document.documentElement.cloneNode(true)
+  copy.querySelectorAll('button,nav,output,img').forEach(el=>el.remove())
+  copy.querySelectorAll('.zoom').forEach(el=>el.classList.remove('zoom'))
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['<!doctype html>',copy.outerHTML],{type:'text/html'}))
+  a.download='storyboard.html'
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  a.click()
+ }catch{alert('Could not save. Print to PDF before closing.')}
+})
+async function decode(src){
+ const image=new Image()
+ image.src=src
+ await image.decode()
+ return image
+}
+document.querySelectorAll('article').forEach((card,i)=>{
+ const frame=card.querySelector('section'),svg=card.querySelector('svg')
+ frame.style.setProperty("--size",svg.getAttribute("width")+"px")
+ const nav=document.createElement('nav'),status=document.createElement('output'),link=document.createElement('a')
+ card.append(nav,status)
+ const zoom=button(nav,'100%',()=>zoom.textContent=frame.classList.toggle('zoom')?'Fit':'100%')
+ const preview=button(nav,'Preview PNG',async()=>{
+  preview.disabled=true
+  frame.querySelector("img")?.remove()
+  link.remove()
+  status.textContent='Rendering…'
+  try{
+   const image=await decode('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)))
+   const canvas=document.createElement('canvas')
+   canvas.width=image.naturalWidth
+   canvas.height=image.naturalHeight
+   canvas.getContext('2d').drawImage(image,0,0)
+   const png=await decode(canvas.toDataURL())
+   png.alt=svg.getAttribute('aria-label')
+   frame.append(png)
+   link.href=png.src
+   link.download='slide-'+String(i+1).padStart(2,'0')+'.png'
+   link.textContent='Download PNG'
+   nav.append(link)
+   status.textContent='Check this PNG before saving.'
+  }catch{status.textContent='PNG failed. Retry or print to PDF.'}
+  finally{preview.disabled=false}
+ })
+ if(!document.createElement('canvas').getContext('2d')||!Image.prototype.decode){
+  preview.hidden=true
+  status.textContent='PNG unavailable. Print to PDF.'
+ }
+ const slots=[...svg.querySelectorAll('image[data-slot]')]
+ for(const slot of slots){
+  const input=document.createElement('input'),label=document.createElement('label')
+  input.type='file'
+  input.accept='image/jpeg,image/png,image/webp'
+  label.append(slot.dataset.slot+' ',input)
+  nav.prepend(label)
+  async function replace(file){
+   if(!file)return
+   if(save.disabled||preview.disabled){input.value="";alert("Wait for the current image, then try again.");return}
+   save.disabled=preview.disabled=true
+   try{
+    if(!input.accept.split(',').includes(file.type))throw Error()
+    const bitmap=await createImageBitmap(file)
+    const canvas=document.createElement('canvas')
+    canvas.width=bitmap.width
+    canvas.height=bitmap.height
+    canvas.getContext('2d').drawImage(bitmap,0,0)
+    bitmap.close()
+    const src=canvas.toDataURL()
+    await decode(src)
+    slot.setAttribute('href',src)
+    frame.querySelector('img')?.remove()
+    link.remove()
+    status.textContent='Photo updated. Check the crop and revise the image description.'
+   }catch{status.textContent='Photo unchanged. Try another PNG, JPEG or WebP.'}
+   finally{input.value='';save.disabled=preview.disabled=false}
+  }
+  input.onchange=()=>replace(input.files[0])
+  const target=slots.length===1?card:label
+  target.ondragover=e=>e.preventDefault()
+  target.ondrop=e=>{e.preventDefault();replace(e.dataTransfer.files[0])}
+ }
+})
+</script>
+<!--
+MIT License
+
+Copyright (c) 2026 KyaniteHQ
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</body>
+</html>
