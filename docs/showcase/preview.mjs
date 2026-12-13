@@ -1,16 +1,11 @@
-// Run from the repository root after npm ci and Chromium setup.
+// Rebuilds docs/showcase/cover.png. Paths are relative to the repository root. Setup is in docs/showcase/README.md.
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
-const url = (file) =>
-  "data:" +
-  (file.endsWith(".svg")
-    ? "image/svg+xml"
-    : file.endsWith(".png")
-      ? "image/png"
-      : "font/woff2") +
-  ";base64," +
-  readFileSync(file).toString("base64");
+import { font } from "../../examples/assets.mjs";
+const image = (file) =>
+  `data:image/${file.endsWith(".svg") ? "svg+xml" : "png"};base64,${readFileSync(file).toString("base64")}`;
 const template = readFileSync("templates/storyboard.html", "utf8");
+// The Dawn study is the storyboard template's sample artwork, found by its label.
 const dawn = template.match(/<svg [^>]*aria-label="Dawn\.[\s\S]*?<\/svg>/)[0];
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -21,7 +16,7 @@ try {
     offline: true,
   });
   await page.setContent(`<!doctype html><style>
- @font-face{font-family:Geist;src:url(${url("node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")})}
+ @font-face{font-family:Geist;src:url(data:font/woff2;base64,${font("geist")})}
  *{box-sizing:border-box}
  body{margin:0;font-family:Geist,sans-serif}
  main{position:relative;overflow:hidden;width:1600px;height:680px;background:radial-gradient(ellipse at 19% 24%,#fff 0%,#f4f7ff 27%,#dae5ff 74%,#becfff 100%);color:#10182d}
@@ -36,9 +31,9 @@ try {
  .side{left:1119px;top:111px;transform:rotate(14deg)}
  .front{left:962px;top:76px;transform:rotate(-2deg)}
  </style><main><header><i></i>KyaniteHQ</header><h1>Flyer<br><span>Carousel</span></h1>
- <figure class="back"><img src="${url("examples/03-build.png")}"></figure>
+ <figure class="back"><img src="${image("examples/03-build.png")}"></figure>
  <figure class="side">${dawn}</figure>
- <figure class="front"><img src="${url("docs/showcase/tea.svg")}"></figure></main>`);
+ <figure class="front"><img src="${image("docs/showcase/tea.svg")}"></figure></main>`);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map((image) => image.decode()));
