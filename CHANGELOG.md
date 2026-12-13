@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.2...v0.1.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* reserve the Story ad safe area at the bottom ([#14](https://github.com/KyaniteHQ/flyer-carousel/issues/14)) ([147974b](https://github.com/KyaniteHQ/flyer-carousel/commit/147974b8698e2629bcad9ce15f8333075b00a632))
+
 ## [0.1.2](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.1...v0.1.2) (2026-12-13)
 
 
