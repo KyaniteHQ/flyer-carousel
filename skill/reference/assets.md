@@ -2,6 +2,8 @@
 
 For each visual state what it proves or helps the reader see. Use an approved original for a real product, a chart with checked data for a comparison, or local illustration for an explanation. A type-led layout can stand alone. Check reuse and modification rights, attribution, expiry and embedding before using external material.
 
+Translate the storyboard into visible relationships. Replace “a busy team” with the particular task, the objects involved and what changes hands. For related images carry forward the identifying shapes, material, lighting and scale. Specify the new action and framing separately for each image. When two planned scenes are available, compare them before extending the set. Use existing previews without extra calls.
+
 For generation write a brief with subject, action, aspect ratio, focal coordinates, light, surface, background, copy space, protected details and each reference's role. Keep required words and logos on editable layers. When fidelity matters, make the setting separately and composite the unchanged product.
 
 ## Route and consent
