@@ -213,7 +213,11 @@ async function run() {
     try {
       versions[name] = require(name + "/package.json").version;
     } catch {
-      throw Error("Missing " + name + ". Run npm ci in the renderer package.");
+      throw Error(
+        "Missing " +
+          name +
+          ". For an installed skill, copy the skill folder outside the project and any plugin cache and run npm ci --omit=dev --ignore-scripts in the copy. In a repository checkout, run npm ci --ignore-scripts at the repository root. Then run doctor again. See docs/rendering.md.",
+      );
     }
   }
   const { chromium } = require("playwright");
