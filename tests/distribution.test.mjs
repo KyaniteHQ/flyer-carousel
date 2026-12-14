@@ -26,8 +26,11 @@ test("both prompts carry the shared workflow, version and license", () => {
   const lite = files.get("dist/flyer-carousel-lite.md");
   const license = readFileSync("LICENSE", "utf8").trim();
   for (const prompt of [full, lite])
-    for (const part of [core, version, license])
-      assert.ok(prompt.includes(part));
+    for (const part of [core, version]) assert.ok(prompt.includes(part));
+  // Full carries the notice inside its template. Lite keeps a one-line notice to stay short.
+  assert.ok(full.includes(license));
+  assert.ok(lite.includes("Copyright (c) 2026 KyaniteHQ. MIT License: "));
+  assert.ok(!lite.includes("Permission is hereby granted"));
   assert.ok(encode(lite).length <= 1500);
   assert.ok(
     full.includes(readFileSync("templates/storyboard.html", "utf8").trim()),

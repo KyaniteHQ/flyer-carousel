@@ -213,7 +213,11 @@ async function run() {
     try {
       versions[name] = require(name + "/package.json").version;
     } catch {
-      throw Error("Missing " + name + ". Run npm ci in the renderer package.");
+      throw Error(
+        "Missing " +
+          name +
+          ". Copy this skill folder to a writable location outside any plugin cache, run npm ci --omit=dev --ignore-scripts there and run doctor again. See docs/rendering.md.",
+      );
     }
   }
   const { chromium } = require("playwright");

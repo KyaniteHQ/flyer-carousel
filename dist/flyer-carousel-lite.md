@@ -28,24 +28,4 @@ Prefer finished downloadable assets, then self-contained interactive HTML, then 
 
 Start with the user's request. For review only, report first impressions and checkable defects separately. Make no edits. If writing HTML, provide a complete offline document with inline SVG, local file pickers, zoom, real PNG preview and individual save links where supported. Print one slide per page. Never type out base64. Warn before saving embedded photos. Explain how to save as UTF-8 HTML and inspect locally. If a complete answer won't fit, give the creative package. Mark absent assets and untested controls clearly.
 
-MIT License
-
-Copyright (c) 2026 KyaniteHQ
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Copyright (c) 2026 KyaniteHQ. MIT License: https://github.com/KyaniteHQ/flyer-carousel/blob/main/LICENSE
