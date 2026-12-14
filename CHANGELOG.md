@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.2.0...v0.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* clarify renderer setup and tidy the chat prompts ([#19](https://github.com/KyaniteHQ/flyer-carousel/issues/19)) ([edfdcac](https://github.com/KyaniteHQ/flyer-carousel/commit/edfdcac7c7cc1a9cb30a516390afd4e336ca7306))
+
 ## [0.2.0](https://github.com/KyaniteHQ/flyer-carousel/compare/v0.1.3...v0.2.0) (2026-12-13)
 
 
