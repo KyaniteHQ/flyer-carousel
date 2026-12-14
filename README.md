@@ -7,7 +7,7 @@
 <p align="center">
   <a href="#use-in-chat">Use in chat</a> ·
   <a href="#install-the-skill">Install the skill</a> ·
-  <a href="https://github.com/KyaniteHQ/flyer-carousel/releases/latest/download/storyboard.html">Offline storyboard</a> ·
+  <a href="https://kyanitehq.github.io/flyer-carousel/">Try the storyboard</a> ·
   <a href="docs/showcase/README.md">Cover art</a>
 </p>
 
@@ -20,6 +20,8 @@
 
 [Download individual slides and edit the examples](examples/README.md) · [See the standalone flyer](examples/01-studio.png)
 
+The paper plane and tea pictures were made with OpenAI image generation. Without an image tool, the agent can draw illustrations in code, as in the standalone flyer.
+
 Try the first brief with your own studio.
 
 > Show a prospective client how we take a project from the first conversation to launch. Use a blue paper airplane to connect four portrait slides. Give each slide a headline and one sentence. Show me the storyboard first.
@@ -28,11 +30,11 @@ For a revision, try “Zoom in on the fold on slide three. Keep the copy and eve
 
 ## Use in chat
 
-1. Copy the [Full prompt](https://raw.githubusercontent.com/KyaniteHQ/flyer-carousel/main/dist/flyer-carousel.md) for the storyboard template or [Lite](https://raw.githubusercontent.com/KyaniteHQ/flyer-carousel/main/dist/flyer-carousel-lite.md) for a shorter prompt.
+1. Open the [Full prompt](https://github.com/KyaniteHQ/flyer-carousel/blob/main/dist/flyer-carousel.md) for the storyboard template or [Lite](https://github.com/KyaniteHQ/flyer-carousel/blob/main/dist/flyer-carousel-lite.md) for a shorter prompt. Copy it with **Copy raw file** at the top right of the file.
 2. Start a new chat with “Follow these instructions for my brief.” Paste the prompt, then add your brief and any photos. Paste source text if the chat can't open links.
 3. Review the draft. Ask for changes or approve the whole set for export.
 
-Depending on the tools available, the chat can return finished files, an HTML storyboard or a slide-by-slide plan for manual assembly. Save HTML as `storyboard.html` and open it in your browser to [add photos, preview PNGs and print](docs/storyboard.md).
+Depending on the tools available, the chat can return finished files, an HTML storyboard or a slide-by-slide plan for manual assembly. Save HTML as `storyboard.html` and open it in your browser to [add photos, preview PNGs and print](docs/storyboard.md). You can [try the storyboard](https://kyanitehq.github.io/flyer-carousel/) in your browser first.
 
 ## Install the skill
 
@@ -50,7 +52,20 @@ claude plugin install flyer-carousel --marketplace KyaniteHQ/flyer-carousel
 
 [Codex plugin](docs/install.md#codex) · [Claude Code setup and removal](docs/install.md#claude-code) · [Manual installation](docs/install.md#portable-skill)
 
-Restart your agent and ask **“Use flyer-carousel doctor to check what I can export here.”** Design and review work without an image API key. The bundled PNG and PDF renderer needs [Node.js and Chromium](docs/rendering.md).
+Restart your agent and ask **“Use flyer-carousel doctor to check what I can export here.”** Design and review work without an image API key.
+
+PNG and PDF export uses a bundled renderer. It needs Node.js 22 or later, Chromium and a one-time setup in its own folder. Your agent can do this for you and asks before installing anything. To set it up yourself on macOS or Linux, run
+
+```sh
+curl -fLO https://github.com/KyaniteHQ/flyer-carousel/releases/latest/download/flyer-carousel-skill.zip &&
+unzip flyer-carousel-skill.zip -d ~/flyer-carousel-renderer &&
+cd ~/flyer-carousel-renderer/flyer-carousel &&
+npm ci --omit=dev --ignore-scripts &&
+npx playwright install chromium &&
+node scripts/render.mjs doctor
+```
+
+If you already have Chromium, skip the Playwright download and set `CHROMIUM_PATH` to its absolute path. When doctor reports `"ready":true`, tell your agent to render from that folder. See [renderer details](docs/rendering.md).
 
 ## What you can ask for
 

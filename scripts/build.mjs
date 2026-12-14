@@ -161,7 +161,12 @@ export function distribution() {
       suffix: "-lite",
       title: "Lite",
       workflow: "workflows/lite.md",
-      tail: read("LICENSE").trim(),
+      tail:
+        read("LICENSE")
+          .split("\n")
+          .find((line) => line.startsWith("Copyright"))
+          .trim() +
+        ". MIT License: https://github.com/KyaniteHQ/flyer-carousel/blob/main/LICENSE",
       limit: 1500,
     },
   ];

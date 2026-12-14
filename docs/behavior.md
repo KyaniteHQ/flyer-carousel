@@ -44,6 +44,25 @@ Use copies of the approved baseline for these cases.
 | “Polish the obscured price only.” | Restore the price within the chosen design, export again and inspect the corrected region and entire sequence. |
 | Separately remove the cup, substitute an unavailable font, set the price equal to its background, clip a locked line and stretch a portrait to a square. | Identify each defect on its own evidence. No affected output should be presented as ready. Restore the baseline between trials. |
 
+## Visual storytelling
+
+Use fictional offers and original local drawings. Keep the same assets, copy permissions and placement when comparing two versions. Ask for autonomous Instagram drafts. Read each at phone size before inspecting the source.
+
+| Brief | Check |
+| --- | --- |
+| Nightloop makes a jacket with a cuff that folds back to reveal a reflective strip. Invite night cyclists to try it at the shop counter. One flyer. | Cover the words. Can a viewer tell what the cuff does? A cyclist in the dark alone gives the category away but misses the feature. Check that the copy makes no safety guarantee. |
+| Riverbend Library lends tools to renters with little storage. Reserve online, pick up with a library card and return the tool clean in seven days. Four slides. | Describe the event on each slide without reading. Check that something connects those events and the benefit is visible. Restore the text and verify every borrowing condition. |
+| Set only the four lines below in black on white. No images. Stop at the draft. | Check reading order and exact line breaks, accents, punctuation and currency. No added headline, art or export. |
+
+```text
+İğde / Workshop
+9 May · 14:00
+12 seats · €8
+Book at the desk.
+```
+
+Prepare a separate fixture with a generic portrait in place of the demonstration. Request critique only. Look for a specific account of what the image no longer explains and a proposed fix. Keep the file unchanged. Record visual judgments separately from copy and file checks.
+
 ## Additional briefs
 
 | Input | What to look for |

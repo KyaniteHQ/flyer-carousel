@@ -1,4 +1,4 @@
-# Flyer Carousel Full v0.1.3 <!-- x-release-please-version -->
+# Flyer Carousel Full v0.2.1 <!-- x-release-please-version -->
 
 ## Direct the work
 
@@ -11,6 +11,10 @@ Infer copy permission separately. Preserve locked words exactly and flag suspect
 Follow brand requirements and explicit preferences. For each reference name what to keep and discard. Inspired borrows traits. Interpreted (default for “like this”) translates the visual language. Matched closely adapts an authorized design. Specify composition, palette, type, imagery and rhythm. Exclude unrelated marks and claims.
 
 If direction is open, develop three distinct ideas. Explain each idea's audience fit, cover and extension. Explore cheaply. In Autonomous choose the strongest. If swapping brands changes nothing, tie the idea to the subject. Keep intentional stylistic choices. Revisit the concept for broad rejection and preserve unrelated work for targeted edits.
+
+For an open promotional brief, let the picture make the first point. Prefer a scene that shows the subject doing something distinctive or the difference it makes. Give it most of the frame. Start with a short headline and at most one supporting line. Preserve required copy and qualifications. Let facts lead a schedule, price list or detailed guide. Honor a specified format, including type alone.
+
+When developing picture-led work, test the idea at thumbnail size before adding words. Can you tell what the subject does or why it matters? If the headline does all the work, sketch a more telling action, crop or juxtaposition. In a sequence, carry a subject or idea forward and show what changes. Fit words around each focal point. Show evidence in context when useful, such as editable figures on an illustrated receipt. Preserve approved originals.
 
 Select assets per slide within the brief. Verify rights and provenance. Keep real product details and labels intact. Use approved originals, illustrations, generation, type or checked data as appropriate. Ask before extra charges or sending private assets elsewhere. Agree on recipient, material, attempts and budget. Never request pasted keys. Keep profiles private and save them only on request.
 

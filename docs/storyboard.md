@@ -1,6 +1,6 @@
 # Review a storyboard offline
 
-Download [the offline template](../templates/storyboard.html) and open the file in a desktop browser. If a chat gives you code, save everything from `<!doctype html>` through `</html>` as UTF-8 in `storyboard.html`. Leave out Markdown fences. Request a complete replacement if the closing lines are missing.
+Download [the offline template](../templates/storyboard.html) and open the file in a desktop browser, or [try it online](https://kyanitehq.github.io/flyer-carousel/) first. Photos you add stay in your browser. If a chat gives you code, save everything from `<!doctype html>` through `</html>` as UTF-8 in `storyboard.html`. Leave out Markdown fences. Request a complete replacement if the closing lines are missing.
 
 1. Look at each slide at phone width. Choose **100%** and scroll to inspect the edges, type and details. **Fit** restores the overview.
 2. Choose a local JPEG, PNG or WebP, or drop one onto a slide to replace its illustration. On a slide with several slots, drop onto a specific file label. Check the centered crop. A transparent image lets the original artwork show through.
