@@ -2,6 +2,8 @@
 
 <p align="center"><strong>Design flyers and carousels in Claude Code, Codex or chat.</strong></p>
 
+<p align="center"><a href="https://skills.sh/kyanitehq/flyer-carousel"><img src="https://skills.sh/b/kyanitehq/flyer-carousel" alt="Flyer Carousel on skills.sh"></a></p>
+
 <p align="center">
   <a href="#use-in-chat">Use in chat</a> ·
   <a href="#install-the-skill">Install the skill</a> ·
