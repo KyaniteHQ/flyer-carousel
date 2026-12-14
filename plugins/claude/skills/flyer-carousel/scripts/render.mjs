@@ -216,7 +216,7 @@ async function run() {
       throw Error(
         "Missing " +
           name +
-          ". Copy this skill folder to a writable location outside any plugin cache, run npm ci --omit=dev --ignore-scripts there and run doctor again. See docs/rendering.md.",
+          ". For an installed skill, copy the skill folder outside the project and any plugin cache and run npm ci --omit=dev --ignore-scripts in the copy. In a repository checkout, run npm ci --ignore-scripts at the repository root. Then run doctor again. See docs/rendering.md.",
       );
     }
   }

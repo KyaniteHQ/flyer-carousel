@@ -29,7 +29,10 @@ test("both prompts carry the shared workflow, version and license", () => {
     for (const part of [core, version]) assert.ok(prompt.includes(part));
   // Full carries the notice inside its template. Lite keeps a one-line notice to stay short.
   assert.ok(full.includes(license));
-  assert.ok(lite.includes("Copyright (c) 2026 KyaniteHQ. MIT License: "));
+  assert.equal(
+    lite.trimEnd().split("\n").at(-1),
+    "Copyright (c) 2026 KyaniteHQ. MIT License: https://github.com/KyaniteHQ/flyer-carousel/blob/main/LICENSE",
+  );
   assert.ok(!lite.includes("Permission is hereby granted"));
   assert.ok(encode(lite).length <= 1500);
   assert.ok(

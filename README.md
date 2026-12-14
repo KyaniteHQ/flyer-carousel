@@ -55,11 +55,11 @@ Restart your agent and ask **“Use flyer-carousel doctor to check what I can ex
 PNG and PDF export uses a bundled renderer. It needs Node.js 22 or later, Chromium and a one-time setup in its own folder. Your agent can do this for you and asks before installing anything. To set it up yourself on macOS or Linux, run
 
 ```sh
-curl -LO https://github.com/KyaniteHQ/flyer-carousel/releases/latest/download/flyer-carousel-skill.zip
-unzip flyer-carousel-skill.zip -d ~/flyer-carousel-renderer
-cd ~/flyer-carousel-renderer/flyer-carousel
-npm ci --omit=dev --ignore-scripts
-npx playwright install chromium
+curl -fLO https://github.com/KyaniteHQ/flyer-carousel/releases/latest/download/flyer-carousel-skill.zip &&
+unzip flyer-carousel-skill.zip -d ~/flyer-carousel-renderer &&
+cd ~/flyer-carousel-renderer/flyer-carousel &&
+npm ci --omit=dev --ignore-scripts &&
+npx playwright install chromium &&
 node scripts/render.mjs doctor
 ```
 
