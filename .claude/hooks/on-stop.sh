@@ -16,17 +16,18 @@ shared_main_checkout=false
 # programs_for prints absolute paths, so the folder they start from is the root.
 tools_dir() { printf '\n'; }
 
-missing_tools_hint='put node and npm on PATH, run npm ci --ignore-scripts in the checkout and set up Chromium as docs/rendering.md says'
+missing_tools_hint='put node and npm on PATH, run npm ci --ignore-scripts in the checkout, set up Chromium as docs/rendering.md says, and point PDFTOPPM at pdftoppm or unset it'
 
 # Prints the programs that the checks need, one per line, as absolute paths: npm and node from PATH, Playwright from
-# the checkout's node_modules, and the Chromium that the tests launch (CHROMIUM_PATH, or else Playwright's own
-# browser). A program that cannot be found is printed as a name no file has, such as "npm on PATH", so the preflight
-# reports it missing. Sets npm to the npm that the preflight tests, which run_checks starts. The checks read the
-# whole tree, so they run whenever the checkout differs from its merge base with the default branch in any way. The
-# given files leave deleted files out, so an empty list still needs the checks when the checkout deletes a tracked
-# file; a checkout with no difference at all needs nothing. $top is the checkout being judged.
+# the checkout's node_modules, CHROMIUM_PATH when it is set, and PDFTOPPM when it is set (a path as given, a command
+# name looked up on PATH), as the tests use them. A program that cannot be found is printed as a name no file has, such as "npm on
+# PATH", so the preflight reports it missing. Sets npm to the npm that the preflight tests, which run_checks starts.
+# The checks read the whole tree, so they run whenever the checkout differs from its merge base with the default
+# branch in any way. The given files leave deleted files out, so an empty list still needs the checks when the
+# checkout deletes a tracked file; a checkout with no difference at all needs nothing. $top is the checkout being
+# judged.
 programs_for() {
-  local base status=0 program path node='' chromium=${CHROMIUM_PATH:-}
+  local base status=0 program path node=''
   npm=''
   if (($# == 0)); then
     budget git -C "$top" merge-base HEAD "$default_ref" >"$scratch/merge-base" || return 1
@@ -44,15 +45,33 @@ programs_for() {
     fi
   done
   printf '%s\n' "$top/node_modules/.bin/playwright"
-  if [[ -z $chromium && -n $node && -f $top/node_modules/playwright/package.json ]]; then
-    status=0
-    budget env -C "$top" "$node" --input-type=module \
-      -e 'import { chromium } from "playwright"; console.log(chromium.executablePath());' \
-      >"$scratch/chromium" 2>/dev/null </dev/null || status=$?
-    if $out_of_time; then return 1; fi
-    if ((status == 0)); then read -r chromium <"$scratch/chromium" || chromium=''; fi
+  if [[ -n ${PDFTOPPM:-} ]]; then
+    if [[ $PDFTOPPM == */* ]]; then
+      printf '%s\n' "$PDFTOPPM"
+    elif path=$(type -P "$PDFTOPPM"); then
+      printf '%s\n' "$path"
+    else
+      printf 'PDFTOPPM (%s) on PATH\n' "$PDFTOPPM"
+    fi
   fi
-  printf '%s\n' "${chromium:-Chromium for Playwright}"
+  if [[ -n ${CHROMIUM_PATH:-} ]]; then
+    printf '%s\n' "$CHROMIUM_PATH"
+  elif [[ -n $node && -f $top/node_modules/playwright/package.json ]] && ! chromium_starts; then
+    printf '%s\n' "Playwright's headless Chromium"
+  fi
+}
+
+# Fails only when Playwright cannot launch its default browser the way the tests do: headless, with no
+# executablePath. That browser is Playwright's headless shell, not the full Chromium that chromium.executablePath()
+# names, so only a launch tests the right one. The probe runs from the checkout under what is left of the budget; when
+# the budget runs out, it succeeds, and the checks then report the time limit.
+chromium_starts() {
+  local status=0
+  budget env -C "$top" "$node" --input-type=module \
+    -e 'import { chromium } from "playwright"; const browser = await chromium.launch(); await browser.close();' \
+    >"$scratch/chromium-probe" 2>&1 </dev/null || status=$?
+  if ((status == 0)) || $out_of_time; then return 0; fi
+  return 1
 }
 
 # Runs the checks of CONTRIBUTING.md on the whole checkout, which is the working directory, through
