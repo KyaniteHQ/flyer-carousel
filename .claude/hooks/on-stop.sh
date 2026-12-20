@@ -63,25 +63,43 @@ programs_for() {
 
 # Fails only when Playwright cannot launch its default browser the way the tests do: headless, with no
 # executablePath. That browser is Playwright's headless shell, not the full Chromium that chromium.executablePath()
-# names, so only a launch tests the right one. The probe runs from the checkout under what is left of the budget; when
-# the budget runs out, it succeeds, and the checks then report the time limit.
+# names, so only a launch tests the right one. The probe, the checks and the tests all use the local browser, never a
+# Selenium server that SELENIUM_REMOTE_URL names. The probe gives up 10 s before the budget ends: its launch has a
+# timeout, and a timer ends Node, whose exit handler in Playwright kills the browser's process group, so no browser
+# outlives the probe. A probe that runs out of time, or no room left to start one, counts as success: the checks run
+# and report the time limit.
+chromium_probe_program='
+import { chromium } from "playwright";
+const limit = Number(process.env.STOP_CHECKS_PROBE_MS);
+setTimeout(() => {
+  console.error("the browser probe ran out of time");
+  process.exit(75);
+}, limit).unref();
+try {
+  const browser = await chromium.launch({ timeout: Math.max(limit - 1000, 1000) });
+  await browser.close();
+} catch (error) {
+  console.error(error.message);
+  process.exit(error.name === "TimeoutError" ? 75 : 1);
+}
+'
 chromium_starts() {
-  local status=0
-  budget env -C "$top" "$node" --input-type=module \
-    -e 'import { chromium } from "playwright"; const browser = await chromium.launch(); await browser.close();' \
-    >"$scratch/chromium-probe" 2>&1 </dev/null || status=$?
-  if ((status == 0)) || $out_of_time; then return 0; fi
+  local status=0 limit=$((deadline - SECONDS - 10))
+  if ((limit < 10)); then return 0; fi
+  budget env -u SELENIUM_REMOTE_URL -C "$top" STOP_CHECKS_PROBE_MS="$((limit * 1000))" \
+    "$node" --input-type=module -e "$chromium_probe_program" >"$scratch/chromium-probe" 2>&1 </dev/null || status=$?
+  if ((status == 0 || status == 75)) || $out_of_time; then return 0; fi
   return 1
 }
 
 # Runs the checks of CONTRIBUTING.md on the whole checkout, which is the working directory, through
 # run_check LABEL PROGRAM ARGUMENTS...: the build in check mode, which writes nothing and fails when the generated
-# files differ from their sources, then the tests. Neither writes into the tree. The release and the examples are
-# left to CI.
+# files differ from their sources, then the tests, both with the local browser. Neither writes into the tree. The
+# release and the examples are left to CI.
 run_checks() {
   local -x npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false
-  run_check "npm run build -- --check" "$npm" run build -- --check
-  run_check "npm test" "$npm" test
+  run_check "npm run build -- --check" env -u SELENIUM_REMOTE_URL "$npm" run build -- --check
+  run_check "npm test" env -u SELENIUM_REMOTE_URL "$npm" test
 }
 
 # --- Generic part: the same in every repository. ---
